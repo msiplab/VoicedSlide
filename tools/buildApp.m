@@ -34,8 +34,8 @@ oldPath = path; restore = onCleanup(@() path(oldPath));
 addpath(stage, fullfile(stage, "SlideCore"));
 
 % データのファイルは依存の解析で見つからないので渡す (単独アプリの中では vs.appRoot / slc.coreRoot が探す)
-add = ["resources", "tools", "MANUAL.md", fullfile("+vs", "micVolume.ps1"), ...
-       fullfile("SlideCore", ["latex", "tools", "resources"]), fullfile("SlideCore", "+slc", "winrtTts.ps1")];
+add = ["resources", "tools", "MANUAL.md", "LICENSE", fullfile("+vs", "micVolume.ps1"), ...
+       fullfile("SlideCore", ["latex", "tools", "resources", "LICENSE"]), fullfile("SlideCore", "+slc", "winrtTts.ps1")];
 add = fullfile(stage, add);
 add = add(isfolder(add) | isfile(add));
 if isfolder(fullfile(outDir, "app")), rmdir(fullfile(outDir, "app"), "s"); end
