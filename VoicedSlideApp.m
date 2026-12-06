@@ -875,13 +875,14 @@ classdef VoicedSlideApp < handle
             g = uigridlayout(tab, [n + 2, 3], ColumnWidth={230, 480, "1x"}, ...
                 RowHeight=[{28}, repmat({24}, 1, n), {"1x"}], Scrollable="on", Padding=[8 8 8 8], RowSpacing=5);
             app.SettingsGrid = g;
-            top = uigridlayout(g, [1 3], ColumnWidth={"fit", "1x", "fit"}, Padding=0, ColumnSpacing=12);
+            top = uigridlayout(g, [1 4], ColumnWidth={"fit", "1x", "fit", "fit"}, Padding=0, ColumnSpacing=12);
             top.Layout.Row = 1; top.Layout.Column = [1 3];
             uicheckbox(top, Text=tr("詳細な設定も表示する"), Value=false, ...
                 ValueChangedFcn=@(src, ~) app.onShowAdvanced(src.Value));
             uilabel(top, Text=tr("ふだん使う項目だけを表示しています。音声合成エンジンや音声の元に合わせて、関係する項目が出ます。設定は［プロジェクト保存…］で保存されます。"), Tag="muted", WordWrap="on");
             uibutton(top, Text=tr("アドオン…"), ButtonPushedFcn=@(~, ~) app.onAddons(), ...
                 Tooltip=tr("アドオン (TeX のテーマ・設定の値などをまとめたフォルダ) を足す・外す。AnimatedSlide・RefactoredSlide と共通です"));
+            uibutton(top, Text=slc.tr("署名…"), ButtonPushedFcn=@(~, ~) app.onSigning(), Tooltip=slc.tr("書き出したファイルに署名を付ける設定と、署名の鍵 (作る・選ぶ・指紋・確かめる)。3 つのアプリで共通です"));
             rows = struct([]);
             for k = 1:n
                 [name, caption, kind, opt, level] = items{k, :};
@@ -949,6 +950,12 @@ classdef VoicedSlideApp < handle
             app.SettingFields.bgmLoop.Text = tr("つなぎ目はクロスフェード。オフなら曲が終わった後は BGM なし");
             app.SettingFields.bgmFile.Tooltip = tr("使ってよい曲だけを選んでください (フリー素材・自分で作った曲など)。MP4 の音声に重ね、Premiere 用 XML では A2 トラックに置きます");
             app.SettingFields.voiceBright.Tooltip = tr("講義の録音・吹き込み・講義の声に似せた音声の、こもった声を明るくします (高い音を持ち上げる)。0 で使わない");
+        end
+
+        function onSigning(app)
+            % 署名の窓 (SlideCore の slc.signWindow。設定と鍵は AnimatedSlide・RefactoredSlide と共通)
+            th = string(app.Cfg.theme); if ~ismember(th, ["light", "dark"]), th = ""; end
+            slc.signWindow(App="VoicedSlide", Theme=th);
         end
 
         function onAddons(app)
@@ -2179,6 +2186,8 @@ classdef VoicedSlideApp < handle
             dlg.Value = 0;
             [files, msgs] = vs.writeOutputs(app.Clips, app.Cfg, "video", @(k, n) progress(dlg, k, n, tr("動画")));
             for m = msgs', app.log(tr("注意: ") + m); end
+            [~, smsgs] = slc.signOutputs(files, App="VoicedSlide " + extractBefore(vs.version() + " ", " "), Parent=app.Fig);   % 設定で入れてあるときだけ
+            for m = smsgs', app.log(m); end
             app.log(tr("動画: ") + files(end) + ternary(app.Cfg.subTrack && app.Cfg.subLangs ~= "none", ...
                 tr(" (字幕トラック: ") + app.Cfg.subLangs + ")", ""));
             app.log(tr("注意: 合成音声は動画の一部として使い、音声だけの配布や声の学習には使わないでください。") + ...
