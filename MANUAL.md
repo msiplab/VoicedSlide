@@ -206,7 +206,7 @@ buildApp            % dist/app-win64/ に作る (Linux は dist/app-glnxa64/)
 2. `installer/` の `VoicedSlideInstaller` を実行します。ネットワークにつながっている必要があります。無料の MATLAB Runtime（数 GB）も取り出して入れるので、最初は時間がかかります。
 3. Windows では、スタート メニューの VoicedSlide から起動します。最初の起動は 1 分ほどかかります（Windows では、その間ロゴと「起動しています…」の画面が出ます）。
 
-- Windows では、コード署名のないアプリとして警告が出ることがあります。［詳細情報］→［実行］で進めます。
+- Windows では、コード署名のないアプリとして警告が出ることがあります。［詳細情報］→［実行］で進めます。「この不明な発行元からのアプリがデバイスに変更を加えることを許可しますか?」（ユーザー アカウント制御）が出たら、［はい］を押します。
 - 作ったときと同じリリースの MATLAB Runtime が入っている PC では、`app/` の実行ファイルをそのまま実行できます（Linux は `./run_VoicedSlide.sh <Runtime のフォルダ>`）。開くファイルを続けて書けます（`VoicedSlide.exe slides.pdf`。`.tex`・`.pptx` も）。
 - 外部のツール（Poppler・ffmpeg・Photoshop・Premiere Pro・PowerPoint・whisper.cpp・Ollama・TeX）は MATLAB 版と同じく、その PC に入れたものを使います（3.3 以降）。3.1 は飛ばします。
 - **単独アプリでできないこと**: MATLAB の Whisper（`speechClient`）は使えません（聞き取りは whisper.cpp）。

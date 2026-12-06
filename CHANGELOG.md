@@ -13,6 +13,7 @@ GitHub で公開する最初の版。アプリの動きは 1.17.0 と同じ。�
 - チュートリアルの「入れ方」のセリフと表紙の日付・版を直した
 - LICENSE の AGPL の例外の書き方を直した（`tools/sbv2_train.py` と、SlideCore の `tools/sbv2_tts.py`）。`tools/sovits_train.py` に SPDX の行（MIT）を足した
 - `tools/buildApp` が作る「はじめに.txt」に、ツールボックスの場所（Releases）を書くようにした
+- マニュアルの「単独アプリ」の入れ方に、ユーザー アカウント制御の画面（「不明な発行元」）が出たときの進め方を足した
 
 ## 1.17.0（2026-12-06）
 

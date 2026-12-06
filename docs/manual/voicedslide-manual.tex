@@ -202,7 +202,7 @@ buildApp            % dist/app-win64/ に作る (Linux は dist/app-glnxa64/)
   \item Windows では、スタート メニューの VoicedSlide から起動します。最初の起動は 1 分ほどかかります（Windows では、その間ロゴと「起動しています…」の画面が出ます）。
 \end{enumerate}
 \begin{itemize}
-  \item Windows では、コード署名のないアプリとして警告が出ることがあります。\ui{詳細情報} → \ui{実行} で進めます。
+  \item Windows では、コード署名のないアプリとして警告が出ることがあります。\ui{詳細情報} → \ui{実行} で進めます。「この不明な発行元からのアプリがデバイスに変更を加えることを許可しますか?」（ユーザー アカウント制御）が出たら、\ui{はい} を押します。
   \item 作ったときと同じリリースの MATLAB Runtime が入っている PC では、\code{app/} の実行ファイルをそのまま実行できます（Linux は \code{./run\_VoicedSlide.sh <Runtime のフォルダ>}）。開くファイルを続けて書けます（\code{VoicedSlide.exe slides.pdf}。\code{.tex}・\code{.pptx} も）。
   \item 外部のツール（Poppler・ffmpeg・Photoshop・Premiere Pro・PowerPoint・whisper.cpp・Ollama・\TeX）は MATLAB 版と同じく、その PC に入れたものを使います。下の「インストールの手順」の 1 と 2 は要りません。
   \item \textbf{単独アプリでできないこと}：MATLAB の Whisper（\code{speechClient}）は使えません（聞き取りは whisper.cpp）。
