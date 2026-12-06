@@ -1,0 +1,878 @@
+%%
+%% Introduction to VoicedSlide --- tutorial for beginners (beamer, English version)
+%%
+%% ビルド       latexmk voicedslide-tutorial-en.tex
+%% 動画にする   VoicedSlideApp("docs/tutorial/voicedslide-tutorial-en.tex")  または  makeTutorialVideo(Lang="en")
+%%              設定は voicedslide-tutorial-en_project.json (英語の声 Kokoro・音声と字幕の言語 English)、
+%%              読み方は voicedslide-tutorial-en_dict.csv (lang = en の行)。
+%%
+%% 日本語版 voicedslide-tutorial.tex と同じ構成 (内容を変えたら両方を直す)。
+%% セリフは \narration[en]{…} だけに書き、[*語] はスライドの英語の語を指す。
+%% 画面の写真は figures/en/<同じ名前> があればそれを使い、無ければ日本語の画面の figures/<名前> を使う。
+%%
+\documentclass[11pt]{beamer}
+\usepackage{voicedslidetutorial}
+\usepackage{s2vnarration}
+
+% 英語版の決まり文句 (スタイルの日本語を差し替える)
+\renewcommand{\contentsframe}[1][]{%
+  \begin{frame}{Contents}
+    #1%
+    \tableofcontents[currentsection]
+  \end{frame}}
+% 画面の写真: 英語の画面 (figures/en/) があればそちら
+\renewcommand{\appshot}[2][\linewidth]{{\setlength{\fboxsep}{0pt}\fcolorbox{gray!50}{white}{%
+  \IfFileExists{figures/en/#2}{\includegraphics[width=\dimexpr#1-2\fboxrule\relax]{en/#2}}{\includegraphics[width=\dimexpr#1-2\fboxrule\relax]{#2}}}}}
+\renewcommand{\screenshot}[2][\linewidth]{%
+  \IfFileExists{figures/en/#2}{\includegraphics[width=#1]{en/#2}}{%
+    \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+      \fbox{\parbox[c][.6\linewidth][c]{#1}{\centering\scriptsize (screen: #2)}}}}}
+
+\title[Introduction to VoicedSlide]{Introduction to VoicedSlide}
+\subtitle{Narrated videos from a PDF and a script}
+\author[Shogo Muramatsu]{Shogo Muramatsu}
+\institute[Niigata University]{Electrical and Information Engineering Program, Faculty of Engineering, Niigata University\\Anime and Visual Media Resources Sciences Program,\\Graduate School of Integrated Arts and Sciences, Niigata University}
+\date[October 2026]{October 2026\\[1mm]{\footnotesize App version: 1.15.7 (2026-10-29)}}
+
+\begin{document}
+
+%=============================================================
+\begin{frame}
+  \narration[en]{Welcome to Introduction to VoicedSlide.
+    With this app, you can create [*narrated videos] from PDF slides and a script.
+    This video was also made with this app.}
+  \titlepage
+\end{frame}
+
+%=============================================================
+\section{Introduction}
+%=============================================================
+\contentsframe[{\narration[en]{Here is today's outline.
+  First, the [*Introduction]: what this app can do and what you need.
+  Then the setup, basic usage, the laser pointer, and output and finishing, in that order.}}]
+
+\begin{frame}{What VoicedSlide can do}
+  \narration[en]{The inputs are the [*slide PDF|Slide PDF] and a [*script|Script] for each slide.
+    The app synthesizes the narration, synchronizes the slides with the audio, and outputs an [*MP4 video] and an [*XML for Premiere].
+    The narration is [*read aloud] with a male or female voice of your choice.
+    You can also record [*your own voice] or use recordings of past lectures.
+    A [*laser pointer] can point to words on the slide as they are read.}
+  \centering
+  \begin{tikzpicture}[font=\small,>=Stealth,
+      box/.style={draw=msipmain,fill=msipmainlight,rounded corners,align=center,minimum height=9mm,text width=27mm},
+      app/.style={draw=msipmain,fill=msipmain,text=white,rounded corners,align=center,minimum height=16mm,text width=24mm,font=\bfseries},
+      outbox/.style={draw=msipcool,fill=msipcoollight,rounded corners,align=center,minimum height=9mm,text width=28mm}]
+    \node[box] (pdf) {Slide PDF};
+    \node[box,below=4mm of pdf] (txt) {Script};
+    \node[app,right=9mm of $(pdf.east)!.5!(txt.east)$] (app) {VoicedSlide\\{\normalfont\scriptsize MATLAB app}};
+    \node[outbox,right=9mm of app,yshift=7mm] (mp4) {MP4 video};
+    \node[outbox,right=9mm of app,yshift=-7mm] (xml) {XML for Premiere\\and subtitles};
+    \draw[->,thick,msipmain] (pdf) -- (app);
+    \draw[->,thick,msipmain] (txt) -- (app);
+    \draw[->,thick,msipcool] (app) -- (mp4);
+    \draw[->,thick,msipcool] (app) -- (xml);
+  \end{tikzpicture}
+  \vskip3mm
+  \begin{itemize}
+    \item Narration \positive{read aloud} by speech synthesis (male or female; English with Kokoro)
+    \item Record \positive{your own voice}, or reuse recordings of past lectures
+    \item Scripts: manual, semi-automatic, or automatic (LLM)
+    \item A \positive{laser pointer} follows the narration
+    \item Slides, audio and subtitles are timed automatically
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{What you need}
+  \narration[en]{Let's check what you need.
+    [*Windows 11], MATLAB, and four toolboxes are required.
+    For items marked [*one of these], any one item in the same category is enough.
+    To convert PDFs to images, use Adobe Photoshop or Poppler; to output videos, use Adobe Premiere Pro or ffmpeg.
+    Note that the app does not run on MATLAB Online.}
+  \scriptsize
+  \begin{tabular}{@{}lp{.58\textwidth}l@{}}
+    \hline
+    Category & Item & Needed \\ \hline
+    Basics & Windows 11, MATLAB, toolboxes (Audio / Signal / Image / Text Analytics) & \alert{required} \\
+    Speech synthesis & Windows voices (Haruka) / new Windows voices (Ichiro etc.) / Kokoro (English) & \alert{one of these} \\
+    PDF to images & Adobe Photoshop / Poppler (pdftoppm) & \alert{one of these} \\
+    Video output & Adobe Premiere Pro / ffmpeg & \alert{one of these} \\
+    Reading PDF text & Poppler (pdftotext), Computer Vision Toolbox & recommended \\
+    Others & LaTeX (\TeX{} input), LLM (OpenAI / Ollama), Whisper (transcription), microphone & optional \\
+    \hline
+  \end{tabular}
+  \vskip3mm
+  \begin{vnote}{Note}
+    It does not run on MATLAB Online (it uses the speech synthesis of Windows)
+  \end{vnote}
+\end{frame}
+
+%=============================================================
+\section{Setup}
+%=============================================================
+\contentsframe[{\narration[en]{Next is the [*Setup]. You only need to do it once.}}]
+
+\begin{frame}{Installing: with or without MATLAB}
+  \narration[en]{There are three ways to install the app.
+    If you have MATLAB, just double-click the [*toolbox] file.
+    If you do not have MATLAB, use the installer of the [*standalone app]; it also installs the free MATLAB Runtime.
+    If you want to see the contents, copy the shared [*folder] to your own MATLAB Drive.}
+  \begin{itemize}
+    \small
+    \itemsep1mm
+    \item With MATLAB: double-click the \positive{toolbox} \cmd{VoicedSlide-<version>.mltbx} → \cmd{VoicedSlideApp} (update or remove in \btn{Manage Add-Ons})
+    \item Without MATLAB: the \positive{standalone app} (\cmd{VoicedSlideInstaller}; it also installs the free MATLAB Runtime) → VoicedSlide in the Start menu
+    \item To see the samples and contents: copy the shared \positive{folder} \cmd{voicedslide} to your MATLAB Drive
+  \end{itemize}
+  \begin{vex}{Installers are in a shared folder prepared by whoever distributes the app}
+    Tools such as Poppler and ffmpeg are needed in every form (next pages). With the standalone app you do not need to check the toolboxes
+  \end{vex}
+  \refline{Ask whoever distributes the app where the shared folders are\quad Details: section 3.2 of MANUAL.md (Japanese)}
+\end{frame}
+
+\begin{frame}{University and company licenses}
+  \narration[en]{The MATLAB toolboxes and Adobe Photoshop and Premiere Pro used by this app may be available through a [*site license] at your university or company.
+    Check with your IT department or license administrator.
+    Note that you usually lose access when your account there expires, for example after graduation or retirement.
+    [*Poppler], ffmpeg and Ollama are free.}
+  \small
+  {\scriptsize
+  \begin{tabular}{@{}p{.24\textwidth}p{.7\textwidth}@{}}
+    \hline
+    Software & What to check \\ \hline
+    MATLAB and toolboxes & Whether your organization has a MATLAB \textbf{site license} (such as a Campus-Wide License). If so, it usually includes all the required toolboxes \\[1mm]
+    Adobe Photoshop\newline Adobe Premiere Pro & Whether your organization has a Creative Cloud site license. Both are optional (Poppler and ffmpeg can replace them) \\
+    \hline
+  \end{tabular}}
+  \vskip2mm
+  \begin{itemize}\footnotesize
+    \item Ask your IT department or license administrator
+    \item You usually lose access when your account there expires (graduation, retirement)
+    \item Poppler, ffmpeg and Ollama are free (no license needed)
+  \end{itemize}
+  \refline{Details: ``University and company licenses'' in chapter 3 of MANUAL.md (Japanese)}
+\end{frame}
+
+\begin{frame}{Setup (1): MATLAB and toolboxes}
+  \narration[en]{First, run [*ver] in the MATLAB Command Window and check that the [*toolboxes|Toolbox] are installed.
+    Add any missing ones from [*Get Add-Ons].
+    Finally, open the [*voicedslide] folder as the current folder.}
+  \begin{enumerate}
+    \itemsep3mm
+    \item Run \cmd{ver} in the MATLAB Command Window
+    \item Check that the list contains these toolboxes
+      \begin{itemize}\small
+        \item Audio Toolbox, Signal Processing Toolbox
+        \item Image Processing Toolbox, Text Analytics Toolbox
+        \item Computer Vision Toolbox (recommended)
+      \end{itemize}
+    \item Add missing ones with \btn{Home} → \btn{Add-Ons} → \btn{Get Add-Ons}
+    \item Open the \cmd{voicedslide} folder as the \btn{Current Folder}
+  \end{enumerate}
+  \refline{Details: sections 3.1--3.2 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Setup (2): a tool to convert PDFs to images}
+  \narration[en]{Next, prepare a tool to convert PDFs to images.
+    You need either [*Adobe Photoshop] or [*Poppler].
+    Photoshop needs no setup if it is installed.
+    Install Poppler by running a [*winget] command in the terminal.
+    Poppler is also used to read the text in PDFs, so we recommend installing it even if you use Photoshop.}
+  \small
+  \alert{One of these is required}. If you have both, choose in \btn{Settings} → PDF to images
+  \vskip3mm
+  \begin{tabular}{@{}lp{.62\textwidth}@{}}
+    \hline
+    Tool & How to prepare \\ \hline
+    Adobe Photoshop & No setup if installed (the app starts and controls it) \\
+    Poppler & \cmd{winget install oschwartz10612.Poppler} \\
+    \hline
+  \end{tabular}
+  \vskip3mm
+  \begin{itemize}\footnotesize
+    \item Poppler also reads the PDF text (to find the pointer positions), so it is \positive{recommended}
+    \item Restart MATLAB after installing
+  \end{itemize}
+  \refline{Details: section 3.3 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Setup (3): a tool to output videos}
+  \narration[en]{Next is the tool to output videos.
+    You need either [*Adobe Premiere Pro] or [*ffmpeg].
+    With Premiere Pro, you import the XML created by the app and finish the video.
+    With ffmpeg, the app creates the MP4 directly.
+    If you have both, you can choose which one to create in the settings.}
+  \small
+  \alert{One of these is required}. If you have both, choose in \btn{Settings} → what Run All creates
+  \vskip3mm
+  \begin{tabular}{@{}p{.26\textwidth}p{.32\textwidth}p{.34\textwidth}@{}}
+    \hline
+    Tool & How it works & How to prepare \\ \hline
+    Adobe Premiere Pro & Import the XML and finish & From Creative Cloud \\
+    ffmpeg & The app creates the MP4 directly & \cmd{winget install Gyan.FFmpeg} \\
+    \hline
+  \end{tabular}
+  \vskip3mm
+  {\footnotesize Premiere Pro to add cuts or BGM; ffmpeg to share quickly}
+  \refline{Details: section 3.4 and chapter 8 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Setup (4): voices and checking the setup}
+  \narration[en]{Japanese voices come preinstalled with Windows.
+    [*Microsoft Ichiro] is a male voice, and [*Microsoft Haruka] and Ayumi are female voices.
+    For English, install the [*Kokoro] voice; it runs on your PC.
+    Finally, use the app's [*Help] button to check which features are available on this PC.
+    You are ready when all the required items are checked.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{block}{Voices}
+        \footnotesize
+        \begin{tabular}{@{}ll@{}}
+          Microsoft Ichiro & Japanese, male \\
+          Microsoft Haruka & Japanese, female \\
+          Microsoft Ayumi  & Japanese, female \\
+          Kokoro (28 voices) & English \\
+        \end{tabular}
+      \end{block}
+      {\scriptsize Ready when \sbtn{Help / Features} (right) shows ✓ for all required items and one per one-of-these category}
+      \vskip1mm
+      \begin{vnote}{No Japanese voice?}
+        \scriptsize \sbtn{Settings} → \sbtn{Time \& language} → \sbtn{Language \& region}: add Japanese with "Text-to-speech" ✓
+      \end{vnote}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering\appshot[.84\linewidth]{shot-help.png}
+    \end{column}
+  \end{columns}
+  \refline{Details: section 3.5 of MANUAL.md; Kokoro: "English voice (Kokoro)" in chapter 6}
+\end{frame}
+
+%=============================================================
+\section{Basic usage}
+%=============================================================
+\contentsframe[{\narration[en]{Next is [*Basic usage].}}]
+
+\begin{frame}{Starting the app}
+  \narration[en]{Start the app by typing VoicedSlideApp.
+    At the top are the [*file] cards for the slides, the script, and the output folder, and the [*step bar] that shows the stages of the work.
+    The [*slide list] is on the left, the [*tabs] on the right, and the [*run buttons and log|log] at the bottom.}
+  \small
+  Start: \cmd{VoicedSlideApp}
+  \vskip1mm
+  \centering
+  \begin{tikzpicture}[font=\scriptsize\bfseries]
+    \node[inner sep=0,anchor=south west] (img) {\screenshot[.64\textwidth]{app-main.png}};
+    \begin{scope}[x={(img.south east)},y={(img.north west)}]
+      \foreach \x/\y/\n in {0.47/0.93/1, 0.44/0.85/2, 0.12/0.55/3, 0.62/0.55/4, 0.07/0.10/5}
+        \node[circle,fill=msipwarm,text=white,inner sep=1.2pt] at (\x,\y) {\n};
+    \end{scope}
+  \end{tikzpicture}
+  \vskip1mm
+  {\scriptsize
+  \textcolor{msipwarm}{1} file cards (slides, script, output folder)\quad \textcolor{msipwarm}{2} step bar and "Next"\quad \textcolor{msipwarm}{3} slide list\\
+  \textcolor{msipwarm}{4} tabs (Slides, Create Script, From Lecture Recordings, Settings, Reading Dictionary)\quad \textcolor{msipwarm}{5} run buttons and log}
+\end{frame}
+
+\begin{frame}{The basic workflow}
+  \narration[en]{The basic workflow follows the five stages of the step bar at the top of the window.
+    Choose the slides with the [*PDF button|PDF…], then convert them to [*Images].
+    After writing the script, check it with [*Preview] and save it with [*Save] on the script card.
+    [*Generate audio], and check the pointer positions with [*Check Pointer].
+    Finally, press [*Run All] to create the video and the XML.
+    The right end of the step bar shows [*what to do next], so look there if you are unsure.}
+  \centering
+  \appshot[.96\textwidth]{shot-steps.png}
+  \vskip2mm
+  \begin{columns}[c]
+    \begin{column}{.7\textwidth}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}cl@{}}
+        \hline
+        Stage & What to do \\ \hline
+        ① & Choose the slides with \sbtn{PDF…}, then \sbtn{① Images} \\
+        ② & Write the script, \sbtn{▶ Preview}, then \sbtn{Save} on the script card \\
+        ③ & \sbtn{③ Generate audio} \\
+        ④ & \sbtn{Check Pointer} to see the positions \\
+        ⑤ & \sbtn{▶ Run All} for the video and the XML \\
+        \hline
+      \end{tabular}
+      \vskip2mm
+      Press a stage to see how to do it. The \positive{what to do next} hint on the right guides you\\
+      Output goes to the \cmd{(PDF name)\_out} folder next to the PDF
+    \end{column}
+    \begin{column}{.26\textwidth}
+      \centering
+      {\scriptsize Buttons at the lower left}\\[1mm]
+      \appshot[.8\linewidth]{shot-buttons.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Writing the script (manual)}
+  \narration[en]{Scripts are written in a [*script file] like this.
+    Separate the slides with a [*\# slide] heading and its number, and adjust the speaking rate and pauses with @rate and @padAfter.
+    You can also write directly in the app's [*editor].
+    To write in a text editor, open the PDF and save the script with [*Save As]; this creates a template with headings for all slides.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.52\textwidth}
+\begin{block}{The script file (.md)}
+\scriptsize
+\begin{verbatim}
+# slide 1
+@en
+Today: image restoration.
+
+# slide 2
+@en
+@padAfter 2
+First, we review the
+[*wavelet transform].
+\end{verbatim}
+\end{block}
+    \end{column}
+    \begin{column}{.44\textwidth}
+      \begin{itemize}\scriptsize
+        \itemsep1mm
+        \item Separate with \cmd{\# slide N}
+        \item \cmd{@rate} and \cmd{@padAfter} for the rate and pauses
+        \item Line breaks are free
+        \item Empty slides are shown silently
+        \item You can also write in the app's \positive{editor}
+        \item Template: open the PDF, then \btn{Save As…} on the script card → headings for all slides. Write in an editor and \btn{Load…}
+        \item English text goes below \cmd{@en}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \refline{Example: samples/sample\_script.md}
+\end{frame}
+
+\begin{frame}{Generating the script automatically}
+  \narration[en]{Scripts can also be created automatically.
+    In [*Manual] mode, you write them yourself.
+    [*Semi-automatic] mode drafts them from the text on the slides.
+    In [*Automatic] mode, an LLM writes the narration.
+    To use an [*external generative AI|External] such as ChatGPT, export a request, paste it in, then copy the reply and import it.
+    However, [*generated text contains errors], so always check the content before making the video.}
+  \small
+  \begin{columns}[c]
+    \begin{column}{.36\textwidth}
+      On the \btn{Create Script} tab, choose the method, language and target under "Draft", then \btn{Create script}
+    \end{column}
+    \begin{column}{.6\textwidth}
+      \appshot{shot-gen-method.png}
+    \end{column}
+  \end{columns}
+  \vskip2mm
+  {\footnotesize
+  \begin{tabular}{@{}lp{.42\textwidth}p{.28\textwidth}@{}}
+    \hline
+    Method & How & Needs \\ \hline
+    Manual & You write it & nothing \\
+    Semi-automatic & Draft from the slide text with a template & Poppler \\
+    Automatic & An LLM writes the narration & LLMs with MATLAB + OpenAI or Ollama \\
+    External gen.\ AI & \sbtn{Export request…} → ChatGPT etc. → \sbtn{Import reply} & nothing \\
+    \hline
+  \end{tabular}}
+  \vskip2mm
+  {\small\alert{Always check}: generated text contains errors. Read and fix it before making the video}
+\end{frame}
+
+\begin{frame}{Using past lectures as a reference}
+  \narration[en]{You can specify scripts or transcripts from past lectures as [*reference scripts].
+    In automatic mode, the parts related to each slide are passed to the LLM, so the narration comes closer to your usual way of explaining.
+    Transcripts of Zoom cloud recordings can be used directly as [*VTT] files.
+    If you only have the recording, you can [*transcribe] it on your PC with the app.}
+  \small
+  \begin{columns}[c]
+    \begin{column}{.36\textwidth}
+      \btn{Create Script} tab → \mbox{reference scripts} → \btn{File…} or \btn{Folder…}
+    \end{column}
+    \begin{column}{.6\textwidth}
+      \appshot{shot-gen-ref.png}
+    \end{column}
+  \end{columns}
+  \vskip2mm
+  {\footnotesize
+  \begin{tabular}{@{}lp{.62\textwidth}@{}}
+    \hline
+    What you can use & Examples \\ \hline
+    Scripts & last year's \cmd{.md} / \cmd{.csv}, a PDF with \cmd{\textbackslash narration} \\
+    Transcripts & Zoom transcript \cmd{.vtt}, subtitles \cmd{.srt}, text \cmd{.txt} \\
+    Only a recording & \sbtn{Transcribe (Whisper)} on the \sbtn{From Lecture Recordings} tab (on your PC) \\
+    \hline
+  \end{tabular}}
+  \vskip1mm
+  \begin{itemize}\footnotesize
+    \item \btn{Show reference for this slide}: also useful when writing by hand. Speaker names, times and fillers are removed
+  \end{itemize}
+  \vskip1mm
+  {\footnotesize\alert{Note}: remove students' remarks and names first. OpenAI sends data to the cloud; Ollama (local) is safer}
+\end{frame}
+
+\begin{frame}{From recordings of past lectures}
+  \narration[en]{If you have recordings of past lectures, you can reuse their content for new slides.
+    On the [*From Lecture Recordings] tab, first choose the folder of recordings.
+    If there is no transcript, [*transcribe] it on your PC.
+    We recommend [*Rewrite from Lecture Content].
+    It collects what the lecturer said for each slide, turns it into a coherent script, and reads it with speech synthesis.
+    To keep the lecturer's own voice, use [*Organize from Recordings] to cut and paste the recordings.
+    In either case, always check the resulting script or segment table.}
+  \centering\appshot[.68\textwidth]{shot-rec.png}
+  \vskip1.5mm
+  \raggedright\scriptsize
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}lp{.72\textwidth}@{}}
+    \hline
+    1. Choose recordings & \sbtn{From Lecture Recordings} tab → \sbtn{Folder…} (recordings, transcripts and videos in one folder) \\
+    2. Transcribe & If missing, \sbtn{Transcribe (Whisper)} (on your PC) \\
+    3. Make the script & \sbtn{Rewrite from Lecture Content} (\positive{recommended}): what was said, as a coherent script → read with speech synthesis \\
+     & \sbtn{Organize from Recordings}: cut and paste your own voice → fix the segment table (CSV) and \sbtn{Load segment table…} \\
+    \hline
+  \end{tabular}
+  \vskip1.5mm
+  {\footnotesize\alert{Always check}: unrelated explanations may slip in. Remove students' remarks. Recordings and transcripts never leave your PC}
+  \refline{Recordings: .m4a, .mp4, .wav, .mp3; transcripts: Zoom .vtt, .srt, Whisper .json. See chapter 6 and section 10.6 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Recording your own voice}
+  \narration[en]{You can also record your own voice for each slide.
+    Set the [*voice source] in the settings to Record your own voice.
+    Before recording, check the room noise and the microphone with the [*microphone test].
+    The results are shown as double circle, circle, or cross.
+    If your voice is too quiet, raise the microphone level with the [*input volume] at the top of the window.
+    For each slide, press [*Record], read the script, and press Stop.
+    If you click the slide while recording, the pointer points to that position at that moment.}
+  \small
+  \begin{enumerate}\footnotesize
+    \itemsep1mm
+    \item \btn{Settings} → \uilab{voice source}: "Record your own voice"
+    \item \btn{Microphone test}: room noise, loudness, clipping and muffling shown as ◎ / ○ / ×\\
+      If your voice is quiet, raise the \positive{input volume} at the top of the window (it also changes the OS setting)
+    \item For each slide: \btn{● Record} → read → \btn{■ Stop}
+    \item Click the slide while recording → the \positive{pointer} points there at that time
+  \end{enumerate}
+  \vskip2mm
+  \centering\appshot[.92\textwidth]{shot-rec-buttons.png}
+  \vskip2mm
+  \begin{itemize}\scriptsize
+    \item Silence before and after is trimmed and the loudness is evened out. Slides you did not record use speech synthesis or silence
+    \item Record in a quiet room, close to the microphone. Bluetooth headsets tend to sound muffled
+  \end{itemize}
+  \refline{Details: "Recording your own voice" in chapter 6 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Resembling the lecturer's voice (advanced)}
+  \narration[en]{For advanced users, speech synthesis that [*resembles the lecturer's voice] is also available.
+    With a model trained on the lecturer's voice, the script is read in a voice close to the lecturer's.
+    Collect the training voice with [*Record training voice], reading the script aloud one sentence at a time.
+    The first fifty sentences, about four minutes, are enough for training.
+    Training needs a PC with an NVIDIA GPU.
+    The trained model is the person's own voice, so [*do not publish or share] it.}
+  \scriptsize
+  \begin{enumerate}
+    \itemsep.3mm
+    \item \btn{Record training voice…}: shows the script one sentence at a time. It stops when you finish and fall silent; check and save
+    \item The first 50 sentences (about 4 minutes) are enough to train. More recordings improve it
+    \item To train on another PC, use \btn{Export (zip)…} to a USB drive
+    \item Train (NVIDIA GPU) → choose it in \btn{Settings} → speech engine
+  \end{enumerate}
+  \vskip1mm
+  {\scriptsize
+  \begin{tabular}{@{}lp{.7\textwidth}@{}}
+    \hline
+    Method & Feature \\ \hline
+    Style-Bert-VITS2 & Trained on the lecturer's voice. Natural Japanese readings and accents \\
+    GPT-SoVITS & Imitates from a short sample (4--9 s) of a lecture recording \\
+    \hline
+  \end{tabular}}
+  \vskip2mm
+  \begin{vnote}{Do not publish or share}
+    \scriptsize The trained model and the training voice are the person's own voice. Do not put them in the cloud or shared folders. Use only your own voice with your consent, and state in the video that the voice is synthesized
+  \end{vnote}
+  \refline{Details: chapter 6 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Installing Ollama (a local LLM)}
+  \narration[en]{To run automatic generation entirely on your PC, install [*Ollama].
+    Install it by running a [*winget] command in the terminal, and download a model with [*ollama pull].
+    In MATLAB, install the [*LLMs with MATLAB] add-on.
+    Finally, in the app settings, set the LLM to Ollama and enter the model name.}
+  \small
+  \begin{enumerate}
+    \itemsep2mm
+    \item Install (terminal): \cmd{winget install Ollama.Ollama}
+    \item Get a model: \cmd{ollama pull gemma3:4b}\quad (check with \cmd{ollama list})
+    \item MATLAB: \btn{Get Add-Ons} → "LLMs with MATLAB"
+    \item App: \btn{Settings} → LLM \uilab{Ollama}, model name \cmd{gemma3:4b}
+  \end{enumerate}
+  \vskip1mm
+  \begin{columns}[c]
+    \begin{column}{.5\textwidth}
+      {\footnotesize
+      \begin{itemize}
+        \item Neither the slide text nor the reference scripts leave your PC
+        \item gemma3:4b is about 3 GB. Small models make more mistakes, so always check
+      \end{itemize}}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \appshot{shot-set-llm.png}
+    \end{column}
+  \end{columns}
+  \refline{Other ways to install (official script, manual): section 3.6 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Voices and the reading dictionary}
+  \narration[en]{Here is [*how to choose a voice].
+    In the settings, choose the speech engine: the new Windows voices for the male voice [*Ichiro], or [*Kokoro] for English.
+    Register misread words in the [*reading dictionary].
+    The dictionary is used only for reading aloud; the subtitles show the original text.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{block}{How to choose a voice}
+        \footnotesize
+        \btn{Settings} → speech engine\\[1mm]
+        \appshot{shot-set-voice.png}
+        \begin{itemize}
+          \item Windows voices: Haruka (female)
+          \item New Windows voices: \positive{Ichiro} (male), Haruka, Ayumi
+          \item English: \positive{Kokoro} (28 voices; on your PC)
+          \item Rate and pauses in \btn{Settings} (also per slide)
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \begin{block}{Reading dictionary}
+        \footnotesize
+        Register spellings and readings on the \btn{Reading dictionary} tab\\[1mm]
+        \appshot{shot-dict.png}\\[1mm]
+        Used only for reading aloud; subtitles keep the original spelling. Rows with \cmd{lang} = \cmd{en} apply to English voices
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Japanese and English}
+  \narration[en]{Scripts can be written in both Japanese and English.
+    In the settings, you can choose the [*audio language] and the [*subtitle language] separately.
+    For example, you can speak in Japanese and add both Japanese and English subtitles.
+    Write the English script below the @en line in the file.
+    You can also [*draft translations] with an LLM, but always check the content.
+    The [*display language] of the app can be switched between Japanese and English in the box at the top right; then press Reopen.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{block}{Language settings (Settings tab)}
+        \footnotesize
+        \appshot{shot-set-lang.png}\\[1mm]
+        Choose the audio language and the subtitle language separately (subtitles: Japanese / English / both / none)
+      \end{block}
+      \begin{itemize}\footnotesize
+        \item English voices: Kokoro (on your PC), or David and Mark (male) and Zira (female) on Windows
+        \item \positive{Draft translations}: make them with an LLM, then fix them
+        \item \positive{Display language}: choose English at the top right, then \btn{Reopen}
+      \end{itemize}
+    \end{column}
+    \begin{column}{.46\textwidth}
+\begin{block}{English script (.md)}
+\scriptsize
+\begin{verbatim}
+# slide 2
+まず[*劣化モデル]を確認します。
+@en
+First, we review the
+[*model|劣化モデル].
+\end{verbatim}
+\end{block}
+      {\scriptsize \cmd{[*model|劣化モデル]} reads "model" and points to the Japanese word on the slide}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{From PowerPoint notes}
+  \narration[en]{If you make your slides in PowerPoint, you can write the script in the [*notes] of each slide.
+    When you choose the pptx file with the PDF button, the app reads the notes and exports the slides to PDF with PowerPoint.
+    If you write a line with only @click in the notes, the page and the script are split at each click step of the animation.
+    To change the script, edit the notes in PowerPoint, save the file, and press Reload.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.46\textwidth}
+\begin{block}{Example notes}
+\scriptsize
+\begin{verbatim}
+Dividing back directly
+greatly amplifies the noise.
+@click
+So we add a [*penalty]
+to estimate it stably.
+\end{verbatim}
+\end{block}
+      {\footnotesize
+      \begin{itemize}
+        \item \btn{PDF…} with a \cmd{.pptx} → exported to PDF
+        \item \cmd{[*word]}, \cmd{@rate} and \cmd{@en} also work
+        \item Edit in PowerPoint → \btn{Reload (\TeX{} / pptx)}
+      \end{itemize}}
+    \end{column}
+    \begin{column}{.5\textwidth}
+      \centering
+      {\scriptsize Before the click}\\
+      \appshot[.8\linewidth]{pptx-step0.png}\\[1mm]
+      {\scriptsize After the first click}\\
+      \appshot[.8\linewidth]{pptx-step1.png}
+    \end{column}
+  \end{columns}
+  \refline{Motions (fades etc.) are not reproduced. Hidden slides are skipped. Example: samples/sample\_slides.pptx}
+\end{frame}
+
+%=============================================================
+\section{Laser pointer}
+%=============================================================
+\contentsframe[{\narration[en]{Next is how to use the [*Laser pointer].}}]
+
+\begin{frame}{Specifying the pointer}
+  \narration[en]{To use the pointer, write markers in the script.
+    For example, if you write wavelet transform inside square brackets, the pointer points to the same words on the slide at the moment they are read.
+    The position is first searched for in the [*PDF text], and then by [*character recognition] if not found.
+    For figures and formulas, click the image to copy the coordinates.}
+  \small
+  Write markers in the script (semi-automatic)
+  \vskip2mm
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \hline
+    Marker & Meaning \\ \hline
+    \cmd{[*wavelet transform]} & points to the same words on the slide when read \\
+    \cmd{[*this|wavelet transform]} & reads "this", points to the words \\
+    \cmd{[*0.70,0.55]} & coordinates (top left 0,0; bottom right 1,1) \\
+    \cmd{[*-]} & hides the pointer \\
+    \hline
+  \end{tabular}
+  \vskip4mm
+  \begin{itemize}
+    \item Positions are searched in the \positive{PDF text}, then by \positive{character recognition} (OCR)
+    \item For figures and formulas, click the image to copy the coordinates
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Checking the pointer}
+  \narration[en]{When you press the [*Check Pointer] button, the positions the pointer will point to are shown as red circles on the image.
+    The log also shows how each position was found.
+    [*Clicking the image] copies the coordinates of that position.}
+  \small
+  \begin{columns}[c]
+    \begin{column}{.58\textwidth}
+      \screenshot{app-pointer.png}
+    \end{column}
+    \begin{column}{.38\textwidth}
+      \begin{itemize}\footnotesize
+        \itemsep2mm
+        \item \btn{Check Pointer} shows the positions as red circles
+        \item The log shows how each was found (pdf, ocr)
+        \item \positive{Clicking the image} copies \cmd{[*x,y]}
+        \item Clear the marks with a click on the margin, a right-click or Esc
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Pointer modes and output}
+  \narration[en]{There are four pointer modes.
+    [*Manual] mode specifies times and positions in a CSV file, [*Semi-automatic|Semi-auto] mode uses the markers in the script, and [*Automatic] mode adds markers automatically.
+    You can draw the pointer into the [*MP4], or place it as images on a [*Premiere] track.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.42\textwidth}
+      \begin{block}{Modes}
+        \scriptsize
+        \begin{tabular}{@{}ll@{}}
+          None & not shown \\
+          Manual & times, positions in a CSV \\
+          Semi-auto & markers in the script \\
+          Automatic & adds markers \\
+        \end{tabular}
+      \end{block}
+      \begin{block}{Output}
+        \scriptsize
+        \begin{tabular}{@{}ll@{}}
+          MP4 & drawn into the video \\
+          Premiere & images on track V2 \\
+          Both & both of the above \\
+        \end{tabular}
+      \end{block}
+    \end{column}
+    \begin{column}{.52\textwidth}
+      \centering
+      {\footnotesize "Laser pointer" on the \btn{Settings} tab}\\[1mm]
+      \appshot{shot-set-pointer.png}\\[1mm]
+      {\scriptsize Output: shown with \sbtn{Show advanced settings}}
+    \end{column}
+  \end{columns}
+  \vskip2mm
+  \centering\uilab{The timing follows the word times from the speech synthesis}
+\end{frame}
+
+\begin{frame}{Pointer shapes and colors}
+  \narration[en]{You can choose from five pointer shapes.
+    Besides the dot used here, there is a [*ring] around the word, a highlighter-like [*underline], an [*arrow], and a [*spotlight] that darkens the surroundings.
+    The color can be red, orange, green, blue, or yellow.}
+  \centering
+  \screenshot[\textwidth]{pointer-shapes.png}\\[1mm]
+  {\scriptsize dot / ring / underline (highlighter) / arrow / spotlight}
+  \vskip3mm
+  \begin{itemize}\small
+    \item \btn{Settings} → pointer shape, pointer color
+    \item Colors: \textcolor{s2vred}{red}, \textcolor{msipwarm}{orange}, \textcolor{msipmain}{green}, \textcolor{msipcool}{blue}, \textcolor{s2vyellow}{yellow}
+    \item The same shape is drawn in the MP4 and in the images for Premiere
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\section{Output and finishing}
+%=============================================================
+\contentsframe[{\narration[en]{Finally, [*Output and finishing].}}]
+
+\begin{frame}{Output files}
+  \narration[en]{The output folder contains the finished video [*presentation.mp4], [*presentation.xml] for Premiere, and subtitles for each language.
+    The MP4 also includes subtitle tracks.
+    You can choose what [*Run All] creates in the settings.
+    Slides read with synthesized speech show a [*synthetic voice] badge at the top right of the MP4. To hide it, turn it off in the settings.}
+  \footnotesize
+  \begin{tabular}{@{}lp{.55\textwidth}@{}}
+    \hline
+    File & Contents \\ \hline
+    \cmd{presentation.mp4} & the finished video (audio, pointer and subtitle tracks; ffmpeg) \\
+    \cmd{presentation.xml} & timeline for Premiere (slides, pointer, audio) \\
+    \cmd{presentation\_en.srt} & subtitles (per language; Japanese is \cmd{\_ja.srt}) \\
+    \cmd{slides/}, \cmd{audio/}, \cmd{pointer/} & images and audio used by the XML (keep them) \\
+    \hline
+  \end{tabular}
+  \vskip4mm
+  {\small What \btn{Run All} creates: MP4 / XML for Premiere / both (\btn{Settings} tab)}
+  \vskip2mm
+  {\small A badge such as "Synthetic voice: Kokoro-82M (af\_heart)" at the top right of the MP4 (always by default; turn it off with "synthetic voice badge (MP4)" in \btn{Settings})}
+\end{frame}
+
+\begin{frame}{Finishing in Premiere Pro}
+  \narration[en]{Here are the steps to finish the video in Premiere Pro.
+    Create a new project and [*Import] the XML to create a sequence.
+    The slides are on [*V1], the pointer on [*V2], and the audio on [*A1].
+    For subtitles, import the SRT file and place it on the timeline.
+    When you are done, [*Export] the video in H.264.}
+  \footnotesize
+  \begin{enumerate}
+    \itemsep1.5mm
+    \item \btn{New Project} → \btn{File} → \btn{Import} (Ctrl+I) \cmd{presentation.xml}
+    \item Open the sequence \cmd{presentation}: \uilab{V1 slides}\ \uilab{V2 pointer}\ \uilab{A1 audio}
+    \item Subtitles: import \cmd{presentation\_en.srt} and drag it to the start of the timeline
+    \item Finish: adjust pauses at the clip edges, BGM on A2, notes with the text tool
+    \item \btn{Export} (Ctrl+M): format H.264; subtitles burned in or as a sidecar file
+  \end{enumerate}
+  \vskip2mm
+  \begin{vnote}{If the media go offline}
+    The XML contains paths on the PC that made it → output again, or right-click → \btn{Link Media}
+  \end{vnote}
+  \refline{Details: chapter 8 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Troubleshooting}
+  \narration[en]{When you run into trouble, refer to this table.
+    It lists common symptoms and solutions, such as [*checking the ffmpeg installation] or [*registering the word in the reading dictionary].
+    For other symptoms, see [*chapter 11] of the manual.}
+  \footnotesize
+  \begin{tabular}{@{}p{.42\textwidth}p{.52\textwidth}@{}}
+    \hline
+    Symptom & Solution \\ \hline
+    pdftotext fails & check the Poppler installation and path \\
+    No audio in the MP4 & checking the ffmpeg installation \\
+    Strange readings & registering the word in the reading dictionary \\
+    The pointer is not found & use the same spelling as the slide; coordinates for figures \\
+    You want a male voice & choose Ichiro with the new Windows voices \\
+    An English voice & Kokoro (on your PC) \\
+    Automatic scripts fail & check the add-on, API key, Ollama \\
+    Your recorded voice is quiet or muffled & microphone test (move closer; a wired microphone) \\
+    Repeated sentences in transcription & install the VAD model for whisper.cpp \\
+    \hline
+  \end{tabular}
+  \refline{Other symptoms: chapter 11 of MANUAL.md}
+\end{frame}
+
+\begin{frame}{Notes on using synthesized speech}
+  \narration[en]{Finally, some notes on using synthesized speech.
+    [*Publishing as part of a lecture video] is a generally intended use.
+    However, limit publication to your university's LMS or [*unlisted] videos on video-sharing sites.
+    Check the terms of use before making a video available to everyone or using it commercially.
+    Also, avoid [*distributing the audio alone], using it to train [*voice-cloning AI], or using it for impersonation.
+    The terms of use differ for each speech engine, so [*check before publishing].
+    See chapter 12 of the manual for details.}
+  \small
+  \begin{exampleblock}{Generally intended use}
+    Publishing as part of a lecture video (your university's LMS, \textbf{unlisted} on video sites)\\
+    {\footnotesize Public or commercial use → check the terms first (especially for the Windows voices)}
+  \end{exampleblock}
+  \vskip2mm
+  \begin{vnote}{Avoid}
+    \begin{itemize}\footnotesize
+      \item distributing the audio alone (WAV, audio material, training data)
+      \item using synthesized speech to train voice-cloning AI (voice clones, voice models)
+      \item impersonation or disguise; state that the voice is synthesized when needed
+      \item content that promotes misinformation or misconduct
+    \end{itemize}
+  \end{vnote}
+  \vskip2mm
+  {\footnotesize Terms differ for each speech engine → \positive{check before publishing}}
+  \refline{Details: chapter 12 of MANUAL.md. A rule of thumb, not legal advice}
+\end{frame}
+
+\begin{frame}{Summary}
+  \narration[en]{In summary, VoicedSlide lets you create [*narrated videos] from PDFs and scripts.
+    Scripts can be written manually, semi-automatically, or automatically, and markers in the script move the [*laser pointer].
+    Besides speech synthesis, you can also use your own recorded voice or recordings of past lectures.
+    The voice in this video is Kokoro, an English speech synthesis that runs on the PC.
+    We hope it helps you create lecture videos.}
+  \begin{itemize}
+    \itemsep1mm
+    \item \positive{Narrated videos} from a PDF and a script
+    \item Scripts: manual, semi-automatic, automatic
+    \item Voices: speech synthesis, your own recordings, recordings of past lectures
+    \item Markers in the script move the \positive{laser pointer}
+    \item Outputs an MP4 and an XML for Premiere
+  \end{itemize}
+  \vskip3mm
+  \begin{exampleblock}{This video was also made with VoicedSlide}
+    \footnotesize The narration is written with \cmd{\textbackslash narration[en]\{…\}} in each frame of this \TeX{} file (\cmd{docs/tutorial/voicedslide-tutorial-en.tex})\\
+    The voice is Kokoro-82M (af\_heart, Apache-2.0). "Synthetic voice" is shown at the top right of the video\\
+    Developed with MATLAB Agentic Toolkit and Claude Code
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{Appendix: using it on systems other than Windows}
+  \narration[en]{As an appendix, here is how to use the app on systems other than Windows.
+    It runs on [*macOS] or [*Linux] by replacing a few components.
+    This video itself was made on Linux.
+    For English speech, choose [*Kokoro] as the speech engine in the settings.
+    For Japanese speech, choose [*Open JTalk]; it has the male voice M001 and the female voice Mei. Both run on your PC.
+    Use Poppler to convert PDFs to images.
+    See Appendix A of the manual for details.}
+  \small
+  {\footnotesize
+  \begin{tabular}{@{}lp{.29\textwidth}p{.42\textwidth}@{}}
+    \hline
+    Function & Windows & macOS and Linux \\ \hline
+    Speech synthesis & Haruka / Ichiro / Kokoro & Kokoro (English), Open JTalk (Japanese: male M001, female Mei), say (macOS), cloud \\
+    PDF → images & Adobe Photoshop / Poppler & Poppler only \\
+    Video & Adobe Premiere Pro / ffmpeg & macOS both, Linux ffmpeg \\
+    \hline
+  \end{tabular}}
+  \vskip1.5mm
+  \begin{itemize}\footnotesize
+    \item \btn{Settings} → speech engine "English voice (Kokoro)" → Kokoro voice
+    \item Japanese: "Japanese voice (Open JTalk / pyopenjtalk)" → M001 / Mei. macOS say: "External command"
+    \item All voices are made on your PC. M001 and Mei are CC BY 3.0 (shown at the top right of the video)
+  \end{itemize}
+  \refline{This video was also made on Linux (voice: Kokoro); macOS not checked. How to install: chapter 6 and Appendix A of MANUAL.md}
+\end{frame}
+
+\end{document}

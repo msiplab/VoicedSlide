@@ -1,0 +1,1032 @@
+%%
+%% VoicedSlide ユーザーマニュアル (A4, LuaLaTeX)
+%%
+%% ビルド   latexmk voicedslide-manual.tex   (latexmkrc で LuaLaTeX を使う)
+%% 本文は基本の使い方だけにし、複雑な機能・詳しい仕様は付録に回す。
+%% 内容は MANUAL.md と同じにそろえる (どちらかを直したら、もう一方も直す)。
+%% 画面の写真は ../tutorial/figures を使う。
+%%
+\documentclass[a4paper,11pt]{ltjsarticle}
+\usepackage{voicedslidemanual}
+
+\title{\textcolor{s2vgreen}{VoicedSlide} ユーザーマニュアル\\[2mm]
+  \large PDF のスライドとセリフから、ナレーション付きの講義動画を作る}
+\author{新潟大学 工学部 MSIP Lab\quad 村松 正吾\\[1mm]{\small 新潟大学大学院 総合学術研究科 アニメ・映像資源科学プログラム}}
+\date{対応するアプリのバージョン：1.17.0（2026-12-06）\\[2mm]{\small 開発には MATLAB Agentic Toolkit と Claude Code を利用しました。}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+  \includegraphics[width=0.9\linewidth]{app-main.png}
+\end{center}
+
+\begin{note}{この本の読み方}
+  \begin{itemize}
+    \item 本文（\ref{sec:intro}〜\ref{sec:trouble} 章）は、\textbf{PDF とセリフから動画を作る基本の使い方}だけを説明します。初めての方は、本文だけを順に読めば動画を作れます。
+    \item 付録は、必要になったときに読む詳しい説明です。\TeX{} や PowerPoint への書き込み、過去の講義の録音の利用、自分の声での吹き込み・学習用の声の録音、講師の声に似せた音声合成、Premiere Pro での仕上げ、設定とファイル形式の一覧などがあります。
+    \item 画面のボタンや項目の名前は \ui{このように} 書きます。
+  \end{itemize}
+\end{note}
+
+\clearpage
+\tableofcontents
+\clearpage
+
+%=============================================================
+\section{はじめに}\label{sec:intro}
+%=============================================================
+
+VoicedSlide は、\textbf{PDF のスライド}と\textbf{スライドごとのセリフ}（ナレーションの原稿）から、ナレーション付きの講義動画を作る MATLAB アプリです。読み上げに合わせて、スライド上の語をレーザーポインタで指すこともできます。
+
+\subsection{できること}
+
+\begin{description}
+  \item[セリフを用意する] 自分で書く（手動）ほか、スライドの文字から下書きを作る（半自動）、LLM に書かせる（全自動）ことができます。
+  \item[読み上げる] Windows の日本語音声でセリフを読み上げます。男性（Ichiro）か女性（Haruka・Ayumi）を選べます。話速や前後の間は、スライドごとに変えられます。
+  \item[ポインタで指す] 読み上げに合わせて、スライド上の語をレーザーポインタで指します。形（光点・輪・下線・矢印・スポットライト）と色を選べます。
+  \item[動画にする] MP4 動画を直接作ります（音声・ポインタ・字幕入り）。Premiere Pro で仕上げるための XML と字幕も作れます。
+  \item[日本語と英語] 音声の言語と字幕の言語（日本語・英語・両方）を、別々に選べます。
+  \item[BGM と効果音] 手元の曲を BGM にし（話している間は自動で小さく）、スライドの切り替えなどで効果音を鳴らせます（\ref{sec:bgm}）。
+\end{description}
+
+付録で説明する機能には、次のものがあります。
+\begin{itemize}
+  \item beamer の \TeX{} や PowerPoint のノートにセリフを書き、PDF 1 つ（または .pptx 1 つ）で動画にする（\ref{app:tex}・\ref{app:pptx}）
+  \item 過去の講義の録音から、講師本人の声で説明を集め直す・講義の内容からセリフを書き直す（\ref{app:recording}）
+  \item 自分の声で吹き込む（\ref{app:takes}）
+  \item 講師の声に似せた音声・講師の声で学習した日本語向けの音声で読む（\ref{app:clone}）
+\end{itemize}
+
+\subsection{動画ができるまで}
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 7mm, every node/.style={font=\small}]
+  \node[s2vstep] (pdf) {スライド\\(PDF)};
+  \node[s2vstep, right=of pdf] (img) {画像化};
+  \node[s2vstep, right=of img] (txt) {セリフ};
+  \node[s2vstep, right=of txt] (wav) {音声\\・ポインタ};
+  \node[s2vstep, right=of wav, fill=s2vgreen!25] (mp4) {MP4 動画\\XML・字幕};
+  \foreach \a/\b in {pdf/img, img/txt, txt/wav, wav/mp4} \draw[->, thick, s2vgreen] (\a) -- (\b);
+\end{tikzpicture}
+\end{center}
+
+%=============================================================
+\section{準備}\label{sec:prepare}
+%=============================================================
+
+最初に一度だけ行います。所要時間の目安は 30 分です。
+
+\subsection{必要なもの}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{36mm}lX}
+  \toprule
+  もの & 必要 & 用途 \\
+  \midrule
+  Windows 11 & \textbf{必須} & Windows 標準の音声合成と Photoshop 連携が Windows の機能です（Windows 以外は\ref{app:other}） \\
+  音声の元（Windows の音声合成・外部コマンド・クラウド・講師の声の音声合成、またはマイク） & \textbf{いずれか 1 つ} & セリフを読む声。自分の声で吹き込むならマイクだけで足ります。過去の講義の録音から作るときは要りません \\
+  MATLAB（R2026b で確認） & \textbf{必須} & アプリ本体。MATLAB Online では動きません。持っていなければ単独アプリ（下の「入れ方」） \\
+  Audio・Signal Processing・Image Processing・Text Analytics Toolbox & \textbf{必須} & 音声の加工、画像の縮小、PDF の文字の照合（単独アプリには組み込み済み） \\
+  Poppler（pdftoppm・pdftotext） & \textbf{推奨} & PDF の画像化と、PDF の文字の位置（ポインタ）。Photoshop でも画像化できます \\
+  ffmpeg & \textbf{推奨} & MP4 に音声と字幕を入れます。Premiere Pro で仕上げるだけなら不要です \\
+  Computer Vision Toolbox & 推奨 & 文字情報のない PDF で、文字認識（OCR）でポインタの位置を探します \\
+  Photoshop・Premiere Pro & 任意 & 画像化・動画の仕上げ（\ref{app:premiere}） \\
+  LLMs with MATLAB アドオン ＋ Ollama または OpenAI & 任意 & セリフの全自動生成と翻訳（付録 \ref{app:llm}） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+PDF を画像にするツール（Poppler か Photoshop）と、動画を出力するツール（ffmpeg か Premiere Pro）は、それぞれどちらか 1 つが必要です。アプリの \ui{ヘルプ / 使える機能} では、組になる相手の名前が「どちらか必須 (Photoshop か Poppler)」のように出て、ほかで足りている行には「Poppler があるので不要」と出ます。
+
+\begin{note}{大学・会社のライセンス}
+  MATLAB の Toolbox と、Photoshop・Premiere Pro（どちらも任意）は、大学や会社の包括ライセンス（MATLAB の Campus-Wide ライセンス、Adobe Creative Cloud の包括ライセンスなど）で使えることがあります。所属先の情報部門か、ライセンスの管理者に確かめてください。
+  \begin{itemize}
+    \item 包括ライセンスは、卒業・退職などで所属先のアカウントがなくなると使えなくなるのがふつうです。
+    \item Poppler・ffmpeg・Ollama は無料のソフトなので、ライセンスは要りません。
+  \end{itemize}
+\end{note}
+
+\subsection{入れ方（MATLAB を持っている人・持っていない人）}\label{sec:install}
+
+アプリは次の 3 つの形で配っています。ツールボックスと単独アプリは、配る人が用意する MATLAB Drive の共有フォルダ（この文書では仮に \code{slidetools} と書きます。閲覧のみ）に、フォルダの形はアプリの共有フォルダ \code{voicedslide} にあります。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{40mm}>{\raggedright}p{32mm}X}
+  \toprule
+  形 & 向いている人 & 入れ方と起動 \\
+  \midrule
+  \textbf{ツールボックス}（\code{toolbox/} の \code{VoicedSlide-<版>.mltbx}） & MATLAB を持っている人（おすすめ） & ダブルクリックで入れます（SlideCore も入り、パスも通ります）。コマンド ウィンドウで \code{VoicedSlideApp} \\
+  \textbf{フォルダ}（共有フォルダそのもの） & MATLAB を持っていて、見本・テスト・中身も見たい人 & PC か MATLAB Drive に写し、\ui{現在のフォルダー} で開いて \code{VoicedSlideApp} \\
+  \textbf{単独アプリ}（\code{windows/} の下の VoicedSlide の installer。Linux は \code{linux/} の下） & MATLAB を持っていない人 & インストーラーを実行（無料の MATLAB Runtime もネットから入ります）。スタート メニューの VoicedSlide \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{ツールボックスの更新}：新しい版の \code{.mltbx} をダブルクリックすると前の版と入れ替わります。版の確認と削除は \ui{ホーム} → \ui{アドオン} → \ui{アドオンの管理}。PDF とひな形（\code{templates/}）は、VoicedSlide の \ui{…} → \ui{フォルダーを開く} にあります。ツールボックスのファイルは読み取り専用なので、ひな形は写してから使います。
+  \item \textbf{AnimatedSlide も入れるとき}：どちらのツールボックスにも SlideCore が入っています。両方を同じ時期の版にそろえてください（版の違う SlideCore が 2 つあると、起動時に知らせます。後から開いたアプリの SlideCore が、開いている両方のアプリで使われるためです）。
+  \item \textbf{単独アプリ}でも、外部のツール（Poppler・ffmpeg・Photoshop・Premiere Pro・PowerPoint・whisper.cpp・Ollama・\TeX）はその PC に入れたものを使います。MATLAB の Whisper は使えません（聞き取りは whisper.cpp）。最初の起動は 1 分ほどかかります（Windows では、その間ロゴと「起動しています…」の画面が出ます）。単独アプリでは、下の手順の 1 と 2 は要りません。
+\end{itemize}
+
+\subsection{インストールの手順}
+
+\begin{enumerate}
+  \item \textbf{Toolbox を確かめる}：MATLAB のコマンド ウィンドウで \code{ver} を実行し、上の表の Toolbox があるか確かめます。足りないものは \ui{ホーム} タブ → \ui{アドオン} → \ui{アドオンの入手} で入れます。
+  \item \textbf{アプリを入れる}：上の「入れ方」のどれか。フォルダの形なら \code{voicedslide} フォルダを PC（か MATLAB Drive）にコピーし、MATLAB の \ui{現在のフォルダー} で開きます。共通の部品 SlideCore はその中の \code{SlideCore} に入っていて、アプリが自動で見つけます（git で取り出すときは \code{msiplab/SlideCore} を VoicedSlide の隣のフォルダに clone）。
+  \item \textbf{Poppler と ffmpeg を入れる}：スタートボタンを右クリック → \ui{ターミナル} を開き、次を実行します。
+\begin{Verbatim}
+winget install oschwartz10612.Poppler
+winget install Gyan.FFmpeg
+\end{Verbatim}
+  終わったら \textbf{MATLAB を再起動}します（PATH の変更を反映させるためです）。
+  \item \textbf{日本語の音声を確かめる}：MATLAB で次を実行し、\code{Microsoft Haruka Desktop} と \code{Microsoft Ichiro} が出れば準備完了です。
+\begin{Verbatim}
+slc.listVoices("windows")   % Windows 標準の音声
+slc.listVoices("winrt")     % Windows 新音声 (男性の Ichiro など)
+\end{Verbatim}
+  出ない場合（英語版 Windows など）は、Windows の \ui{設定} → \ui{時刻と言語} → \ui{言語と地域} で日本語を追加し、\ui{音声合成} にチェックを入れて PC を再起動します。
+\end{enumerate}
+
+\begin{note}{注意}
+  PDF や出力先のパスには、なるべく日本語と空白を使わないでください（例：\path{C:\work\lecture10.pdf}）。アプリは対応していますが、Premiere Pro でリンク切れが起きにくくなります。
+\end{note}
+
+\subsection{アドオン（任意）}
+
+アドオンは、\TeX{} のテーマ（\code{.sty}・beamer のテーマ）や設定の値をまとめたフォルダです（目印は \code{slideaddon.json}）。\ui{設定} のタブの右上の \ui{アドオン…} で、足したり外したりできます。
+
+\begin{description}
+  \item[\ui{追加 (フォルダ)…}] フォルダを選んだ場所のまま使います。
+  \item[\ui{取り込む (zip)…}] zip に固めたアドオンを取り込みます。
+  \item[\ui{外す}] 登録を外します。
+\end{description}
+
+アドオンの \code{latex/} は、tex を組版するときの検索先に入ります。\code{.sty} を tex のフォルダに写さなくても読めます。登録は AnimatedSlide・RefactoredSlide と共通です。アドオンはだれでも作れます。作り方は SlideCore の \code{ADDONS.md} にあります。
+
+\subsection{動作確認}
+
+アプリを起動し（\ref{sec:screen} 章）、右上の \ui{ヘルプ / 使える機能} を押すと、この PC で使える機能が一覧で出ます（使える項目は青緑、使えない項目は橙の薄い色）。必須の項目がすべて \checkmark{} なら準備完了です。ソフトを入れた後は、ヘルプ画面の \ui{もう一度確認する} を押してください（確認の結果は 1 日保存されるため）。
+
+%=============================================================
+\section{起動と画面}\label{sec:screen}
+%=============================================================
+
+MATLAB で \code{voicedslide} フォルダを開き、次を実行します。PDF を指定して起動することもできます。
+\begin{Verbatim}
+VoicedSlideApp
+VoicedSlideApp("C:\work\lecture10.pdf")
+\end{Verbatim}
+
+起動すると、まず「VoicedSlide を起動しています…」の画面が出て、準備ができると操作の画面に変わります（PC によっては 1 分ほどかかります）。ボタンを押すと、処理が終わるまで画面の上に「お待ちください…」が出ます。その間に押したボタンは何もしないので、何度も押さずにお待ちください。
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[font=\small]
+  \draw[s2vgreen, thick, rounded corners=2pt] (0,0) rectangle (17.6,8.4);
+  \draw[s2vgreen] (0,7.6) -- (17.6,7.6);
+  \draw[s2vgreen] (0,6.6) -- (17.6,6.6);
+  \draw[s2vgreen] (0,5.8) -- (17.6,5.8);
+  \draw[s2vgreen] (0,1) -- (17.6,1);
+  \draw[s2vgreen] (3.6,1) -- (3.6,5.8);
+  \node[anchor=west] at (0.2,8.0) {\textcircled{\scriptsize 1}\ VoicedSlide 1.3.0 \quad \ui{プロジェクトを開く…}\ \ui{プロジェクト保存…}\ \ui{ヘルプ / 使える機能}};
+  \node[anchor=west] at (0.2,7.1) {\textcircled{\scriptsize 2}\ スライド \ui{PDF…}\ \ui{再読込}\quad セリフ \ui{読込…}\ \ui{保存}\ \ui{名前を付けて…}\quad 出力先 \ui{出力先…}};
+  \node[anchor=west] at (0.2,6.2) {\textcircled{\scriptsize 3}\ \ui{① スライド}\ \ui{② セリフ}\ \ui{③ 音声}\ \ui{④ ポインタ}\ \ui{⑤ 出力}\quad 次は: ［③ 音声生成］で音声を作ります};
+  \node[align=left, anchor=north west] at (0.2,5.6) {\textcircled{\scriptsize 4}\ スライド一覧\\[1mm] No\quad 秒\quad セリフ\\ 1\quad 7.7\quad 本日は…\\ 2\quad 6.9\quad まず…};
+  \node[align=left, anchor=north west] at (3.8,5.6) {\textcircled{\scriptsize 5}\ \ui{スライド}\ \ui{セリフを作る}\ \ui{講義の録音から}\ \ui{設定}\ \ui{読み替え辞書}\\[1mm]
+    スライドの画像（クリックで座標を取得）\\ セリフの編集欄\\ \ui{◀前}\ \ui{次▶}\ \ui{▶ 試聴}\ \ui{■ 停止}\ \ui{● 録音}\ \ui{マイクのテスト}\ \ui{ポインタ確認}};
+  \node[anchor=west] at (0.2,0.5) {\textcircled{\scriptsize 6}\ \ui{① 画像化}\ \ui{③ 音声生成}\ \ui{⑤ XML / SRT 出力}\ \ui{⑤ MP4 書き出し}\ \ui{▶ すべて実行}\quad ログ};
+\end{tikzpicture}}
+\end{center}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  部分 & 内容 \\
+  \midrule
+  \textcircled{\scriptsize 1} 題名 & バージョン、プロジェクト（設定の保存・読み込み）、\ui{ヘルプ / 使える機能}（この PC で使える機能の一覧） \\
+  \textcircled{\scriptsize 2} ファイル & スライド（PDF・\TeX{}・pptx）、セリフ（読込・保存）、出力先。ファイル名だけが出ます（マウスを重ねると場所が出ます） \\
+  \textcircled{\scriptsize 3} 工程バー & ① スライド → ② セリフ → ③ 音声 → ④ ポインタ → ⑤ 出力 の状態。済んだ段階は青緑、今の段階は緑。右に「次は: …」と次にすることの案内が出ます。段階を押すと、やり方の説明とタブに移ります \\
+  \textcircled{\scriptsize 4} スライド一覧 & 番号、長さ（音声生成の後）、セリフの冒頭。行をクリックするとそのスライドに移ります \\
+  \textcircled{\scriptsize 5} タブ & \ui{スライド}：セリフの編集・試聴・録音／\ui{セリフを作る}：下書き・参考セリフ・外部の生成 AI・ポインタの印／\ui{講義の録音から}：過去の講義の録音を使う（\ref{app:recording}）／\ui{設定}／\ui{読み替え辞書} \\
+  \textcircled{\scriptsize 6} 実行 & 工程の番号付きの処理のボタンと、ログ（進み具合や注意） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{設定は、ふだん使う項目だけが出ます}。音声合成エンジンや音声の元に合わせて関係する項目が出て、残りは \ui{詳細な設定も表示する} で出します。
+  \item \textbf{灰色のボタン}は、今は押せないボタンです（PDF を開く前の \ui{① 画像化} など）。マウスを重ねると理由が出ます。
+  \item \textbf{使えない選択肢は表示されません}。たとえば ffmpeg がなければ \ui{⑤ MP4 書き出し} は押せません。
+  \item 右上の \ui{日本語 / English} で画面の言語を選び、\ui{開き直す} を押すと、その言語で開き直します（開いている PDF・設定はそのまま）。設定の \ui{画面の言語 / Language} でも選べます。
+  \item 設定の \ui{画面の明るさ} で、ライト・ダークを選べます（既定は OS・MATLAB に合わせる）。
+  \item \textbf{操作を聞く}: 右上の \ui{？ 聞く} で、このマニュアルをもとに操作の質問に答える窓が開きます。答える AI は「PC の中 (Ollama)」（既定。外には送りません）・「ChatGPT (OpenAI)」・「Claude (Anthropic)」・「Gemini (Google)」・「検索だけ (AI を使わない)」から選びます。送るのは質問と、質問に近いマニュアルの段落（3 つまで・合わせて 2,400 字まで。近い節を段落と箇条書きの 1 項目ずつに分けて選びます）だけで、開いている PDF・セリフ・音声・設定は送りません。ChatGPT・Claude・Gemini に送るときは、毎回その前に送る中身（質問・段落の節の見出し・文字数）を見せて確かめます。API キー（従量課金）は \ui{キーを登録…} で MATLAB の保管庫に入れます（環境変数 \code{OPENAI\_API\_KEY} / \code{ANTHROPIC\_API\_KEY} / \code{GEMINI\_API\_KEY} でも使えます）。設定の \ui{ローカルだけで処理する} がオンなら、ChatGPT・Claude・Gemini は選べません。Gemini の無料枠のキーでは、送った内容が Google のサービス改善に使われることがあります（課金を設定したキーなら使われません）。答えの下に、AI に渡した段落をそのまま出します（答えと食い違うときは段落のほうが正しい）。小さなモデルは間違えることがあるので、段落でも確かめてください。その下の一覧は近い節で、選ぶと節の本文が出ます。「検索だけ」では、近い段落をそのまま出します。
+  \item \textbf{アプリを閉じる}: 右上の \ui{終了} か、窓の × で閉じます。保存していないセリフがあれば、保存するか聞きます。
+  \item アプリのバージョンは、ウィンドウのタイトルとヘルプ画面に出ます。問い合わせのときは、このバージョンを伝えてください。
+\end{itemize}
+
+%=============================================================
+\section{基本の流れ}\label{sec:flow}
+%=============================================================
+
+画面の上の\textbf{工程バー}が、今どこまで済んだかと次にすることを示します。済んだ段階は青緑、今の段階は緑で塗られ、右に「次は: …」と案内が出ます。迷ったら、まず案内を読んでください。\textbf{まだの段階を押すと、その段階の処理を始めます}（PDF を選ぶ・\ui{① 画像化}・\ui{③ 音声生成}・\ui{ポインタ確認}・\ui{▶ すべて実行}）。押せない状態のときは、理由が案内に出ます。処理中にボタンを何度押しても、重ねて始めることはありません。
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm and 3mm, every node/.style={font=\small}]
+  \node[s2vstep, fill=s2vpale] (a) {① スライド\\\scriptsize 33 枚};
+  \node[s2vstep, right=of a, fill=s2vpale] (b) {② セリフ\\\scriptsize 33 / 33 枚};
+  \node[s2vstep, right=of b, fill=s2vgreen, text=white] (c) {\textbf{③ 音声}\\\scriptsize 音声生成を押す};
+  \node[s2vstep, right=of c, fill=white] (d) {④ ポインタ\\\scriptsize 半自動};
+  \node[s2vstep, right=of d, fill=white] (e) {⑤ 出力\\\scriptsize MP4};
+\end{tikzpicture}\\[1mm]
+{\small 次は:［③ 音声生成］で音声を作り、［▶ 試聴］で確かめます。}
+\end{center}
+
+\begin{enumerate}
+  \item \textbf{① スライド}: スライドのカードの \ui{PDF…} でスライドの PDF（または \TeX{}・pptx）を選び、\ui{① 画像化} を押します。
+    \begin{itemize}
+      \item 同じフォルダに、出力先 \code{（PDF名）_out} が自動で決まります。
+      \item \code{（PDF名）_script.md} があれば、セリフとして自動で読み込みます。
+    \end{itemize}
+  \item \textbf{② セリフ}: 左の一覧でスライドを選び、\ui{スライド} タブの欄に書きます（\ref{sec:script} 章）。\ui{セリフを作る} タブで下書きを作ることもできます。書いたら、セリフのカードの \ui{保存} で保存します（Markdown 形式 \code{.md} を推奨）。
+  \item \textbf{③ 音声}: \ui{③ 音声生成} を押し、\ui{▶ 試聴} で読み上げを確かめます。読み方がおかしい語は \ui{読み替え辞書} タブで直します。
+  \item \textbf{④ ポインタ}: セリフに \code{[*語]} の印を書くと、その語を読む瞬間に指します（\ref{sec:pointer} 章）。\ui{ポインタ確認} で位置を確かめます。
+  \item \textbf{⑤ 出力}: \ui{▶ すべて実行} を押します。音声・字幕と、MP4（または Premiere Pro 用の XML）が出力先にできます（\ref{sec:output} 章）。30 枚・十数分の動画で、数分かかります。
+  \item 設定をまた使うときは、\ui{プロジェクト保存…} で \code{.json} に保存し、次回 \ui{プロジェクトを開く…} で開きます。PDF と同じフォルダに既定の名前 \code{<PDF 名>\_project.json} で保存しておけば、次から PDF（や \TeX{}・pptx）を開くだけで設定も読み込みます。
+\end{enumerate}
+
+\begin{note}{音声は変わったスライドだけ作り直します}
+  2 回目からの \ui{▶ すべて実行} は、セリフや設定が変わったスライドだけ音声を作り直すので速くなります。
+\end{note}
+
+%=============================================================
+\section{セリフを用意する}\label{sec:script}
+%=============================================================
+
+\textbf{ひな形}：\code{templates/template\_script.md} を、スライドの PDF と同じフォルダに \code{<PDF 名>\_script.md} という名前で写すと、そこから書き始められます（書き方の要点を注釈に書いてあります）。\TeX{} で書くときは \code{templates/voicedslide-template.tex}（付録 \ref{app:tex}）。英語の講義には英語版 \code{template\_script\_en.md} と \code{voicedslide-template-en.tex}（設定の \ui{音声の言語} と \ui{字幕の言語} を English に）。
+
+\subsection{自分で書く（手動）}
+
+\ui{スライド} タブの編集欄に書きます。
+\begin{itemize}
+  \item 改行は自由です。読み上げのときは、つなげて 1 つのセリフになります。
+  \item 空のスライドは、無音で数秒表示します（設定の \ui{セリフなしの表示}）。
+  \item 欄の下の \ui{話速}・\ui{前の無音}・\ui{後の無音} で、そのスライドだけ設定を変えられます。空欄なら全体の設定を使います。
+\end{itemize}
+
+\paragraph{エディタで書く}
+PDF を開いた後、セリフが空のまま、セリフのカードの \ui{名前を付けて…} で \code{.md} に保存すると、全スライド分の見出しが入ったひな形ができます。これをエディタで書き、\ui{セリフ読込…} で読み込みます。
+\begin{Verbatim}
+# slide 1
+本日は、画像復元についてお話しします。
+
+# slide 2
+@rate 1.1
+まず[*ウェーブレット変換]を復習し、
+次に[*画像復元の概要]を説明します。
+\end{Verbatim}
+\begin{itemize}
+  \item \code{# slide 番号} でスライドを区切ります。
+  \item \code{@rate 値}（話速）、\code{@padBefore 値}・\code{@padAfter 値}（前後の無音の秒）で、そのスライドの設定を変えます。
+  \item \code{[*語]} はポインタの印です（\ref{sec:pointer} 章）。
+  \item UTF-8 で保存してください。ほかの書き方（CSV・英語のセリフ）は\ref{app:format} にあります。
+\end{itemize}
+
+\subsection{スライドの文字から下書きする（半自動）}
+
+\begin{enumerate}
+  \item \ui{セリフを作る} タブで、\ui{方法} を「半自動：スライドの文字から下書き」にします。
+  \item \ui{対象}（表示中のスライド／セリフが空のスライド／すべてのスライド）を選び、\ui{セリフを作成} を押します。
+  \item スライドのタイトルと箇条書きから、次のような下書きができるので、読みやすい文章に直します。
+\begin{Verbatim}
+このスライドでは、[*画像復元]について説明します。[*劣化モデル]。[*逆フィルタ]。
+\end{Verbatim}
+\end{enumerate}
+
+\subsection{LLM に書かせる（全自動）}
+
+LLM（大規模言語モデル）が、スライドの文字からです・ます調のセリフを作り、ポインタの印も入れます。準備は付録 \ref{app:llm} を見てください。
+\begin{enumerate}
+  \item \ui{セリフを作る} タブで、\ui{方法} を「全自動：LLM でナレーションを作成」にして \ui{セリフを作成} を押します。
+  \item \textbf{内容が正しいか、必ず確かめて直してください。} LLM は事実と違うことを書くことがあります。
+\end{enumerate}
+LLM が使えないとき（アドオンがない・接続できないなど）は、ログに理由が出て、テンプレートで下書きを作ります。
+
+\subsection{読み方を直す（読み替え辞書）}
+
+読み間違える語は、\ui{読み替え辞書} タブで登録します。読み上げだけに使い、字幕には元の表記が出ます。\ui{辞書を保存} で CSV に保存できます。
+\begin{center}
+\small
+\begin{tabular}{ll}
+  \toprule
+  表記 (from) & 読み (to) \\
+  \midrule
+  AI & エーアイ \\
+  DCT & ディーシーティー \\
+  \bottomrule
+\end{tabular}
+\end{center}
+ひらがなで書き直すのも効果があります。
+
+%=============================================================
+\section{レーザーポインタ}\label{sec:pointer}
+%=============================================================
+
+\subsection{印の書き方}
+
+設定の \ui{ポインタのモード} が「半自動」（既定）のとき、セリフの中に印を書くと、\textbf{その語を読み上げる瞬間に}、スライド上の同じ語を指します。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}lX}
+  \toprule
+  \normalfont 書き方 & 意味 \\
+  \midrule
+  {[*ウェーブレット変換]} & 「ウェーブレット変換」と読み、その瞬間にスライド上の同じ語を指します \\
+  {[*これ|ウェーブレット変換]} & 「これ」と読み、スライド上の「ウェーブレット変換」を指します \\
+  {[*0.70,0.55]} & スライド上の位置を指します（左上 0,0／右下 1,1）。読み上げません \\
+  {[*-]} & ポインタを消します \\
+  {[!chime]} & ここで効果音を鳴らします。読み上げません（\ref{sec:bgm}） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{Verbatim}
+まず[*ウェーブレット変換]を復習します。[*0.70,0.55]右の図を見てください。[*-]
+\end{Verbatim}
+
+\begin{itemize}
+  \item \textbf{図など文字のない所}を指すときは、スライドの画像をクリックします。その位置の \code{[*x,y]} がクリップボードに入るので、セリフに貼り付けます（Ctrl+V）。出た赤い円の印は、余白のクリック・右クリックの \ui{印を消す}・Esc キーで消せます。
+  \item \ui{ポインタ確認} を押すと、指す位置が番号付きの赤い円で出ます。ログに「見つかりません」と出た語は、スライドと同じ表記にするか、\code{[*x,y]} に置き換えてください。
+  \item 印を自分で書かずに、\ui{セリフを作る} タブの \ui{[*語] を対象のスライドに自動で挿入} で入れてから、要らないものを消すこともできます。
+\end{itemize}
+
+\subsection{モードと形}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  \ui{ポインタのモード} & 指す場所とタイミング \\
+  \midrule
+  なし & 表示しません \\
+  半自動（既定） & セリフの \code{[*語]} の印に従います \\
+  全自動 & 印のない文に、スライドとセリフに共通する語を見つけて、印を補います \\
+  手動 & 時刻と位置を書いた CSV に従います（\ref{app:format}） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\ui{ポインタの形} は光点（既定）・輪・下線（蛍光ペン）・矢印・スポットライトから、\ui{ポインタの色} は赤・橙・緑・青・黄から選べます。
+
+\begin{center}
+  \includegraphics[width=0.85\linewidth]{pointer-shapes.png}
+\end{center}
+
+%=============================================================
+\section{出力}\label{sec:output}
+%=============================================================
+
+出力先（\code{（PDF名）_out}）に、次のファイルができます。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}lX}
+  \toprule
+  \normalfont ファイル & 内容 \\
+  \midrule
+  presentation.mp4 & 完成した動画（音声・ポインタ・字幕トラック入り） \\
+  presentation.html & 1 ファイルの HTML（ブラウザで開くと声に合わせてスライドが進む。ポインタ・字幕付き） \\
+  presentation\_ja.srt & 字幕（英語は \code{presentation_en.srt}） \\
+  presentation.xml & Premiere Pro 用のタイムライン（\ref{app:premiere}） \\
+  presentation.wav & 全体の音声（動画を作るための中間ファイル） \\
+  slides/ \quad audio/ & スライドの画像、スライドごとの音声 \\
+  sound/ & Premiere 用の BGM と効果音（使うときだけ） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{HTML で配る}：\ui{⑤ MP4 書き出し} で MP4 と一緒に \code{presentation.html} もできます（設定 \ui{MP4 と一緒に 1 ファイルの HTML も作る}。既定はオン）。ブラウザで開くと、声に合わせてスライドが進みます。スライドごとに前後へ飛べ（前・次のボタン、← → キー）、シークバーで好きな所へ行け、字幕の言語を見る人が選べ（\key{S}）、再生の速度（×0.75〜×2）も見る人が選べ（操作の列の選択か \key{<} \key{>}。声の高さは変わりません）、リピート再生も選べ（\ui{🔁} か \key{L}。最後のスライドの後、最初から続けます。展示や会場で流し続けるとき）、声は MP3 なので軽くなります。中身は MP4 と同じ材料（合成音声の印入りの絵・声・ポインタ・字幕）で、ネットワークには何も送らず、ほかのファイルも読みません。音が出ない PC でも時間どおりに進みます。詳細の設定は \ui{HTML の題}・\ui{HTML のスライドの画質（JPEG）}（85）・\ui{HTML の声の MP3（kbps）}（64）。
+
+\begin{itemize}
+  \item \ui{▶ すべて実行} で作るものは、設定の \ui{「すべて実行」で作るもの}（MP4／Premiere 用 XML／両方）で選びます。
+  \item MP4 の字幕は、再生ソフトで表示・非表示を切り替えられます。字幕の言語は設定の \ui{字幕の言語} で選びます。
+  \item 動画の大きさ（既定 1920×1080）とフレームレート（既定 30）は設定で変えられます。
+\end{itemize}
+
+\subsection{BGM と効果音を付ける}\label{sec:bgm}
+
+設定タブの「効果音・BGM」で選びます（どれも既定では使いません）。MP4 では声に重ね、Premiere 用の XML では BGM を A2、効果音を A3 に置きます。
+\begin{itemize}
+  \item \ui{スライドの切り替えの効果音}：2 枚目から、スライドが変わるときに鳴らします（チャイム／クリック／ポン）。読み上げの前の無音の間に鳴ります。
+  \item \ui{ポインタが出るときの効果音}：ポインタが語を指すたびに鳴らします。多いとうるさく感じることがあります。
+  \item 効果音はアプリがその場で作る音です（ライセンスの心配がありません）。大きさは \ui{効果音の大きさ}（既定 $-18$ dBFS）。
+  \item \textbf{セリフの決めた所で鳴らす}：セリフに \code{[!名前]} と書くと、そこを読む時刻に鳴らします（読み上げず、字幕にも出ません。\TeX{} の \code{\textbackslash narration}・PowerPoint のノートにも書けます）。内蔵の音は \code{[!chime]}・\code{[!click]}・\code{[!pop]}。
+  \item \textbf{試聴}：BGM か効果音を使うとき、\ui{▶ 試聴} でも動画と同じように重ねて鳴らします（BGM は \ui{③ 音声生成} の後なら動画のそのスライドの位置から、前なら曲の始めから）。
+  \item \textbf{自分の音}：音声ファイルを 1 つのフォルダに入れ、\ui{効果音のフォルダ} で選びます。ファイル名が名前になり、\code{door.wav} なら \code{[!door]} です（名前は英数字・\_・- だけ）。見つからない名前は、ログに注意が出て鳴りません。
+  \item \ui{BGM の音声ファイル}：曲（WAV・MP3・M4A・AIFF・FLAC）を選びます。大きさは自動でそろえ（既定 $-32$ dBFS。声は約 $-20$ dBFS）、話している間は \ui{話している間に BGM を下げる量}（既定 10 dB）だけ小さくします。始めと終わりはフェードし、曲が短ければクロスフェードで繰り返します。音は声と同じモノラルです。
+  \item \textbf{使ってよい曲だけを使ってください}（フリー素材か自分で作った曲。クレジットが要るものは概要欄などに）。Spotify などの配信サービスの曲は、動画に使うことが規約で禁じられています。GarageBand の曲は［共有］→［曲をディスクに書き出す］で WAV か AIFF にして選びます。
+\end{itemize}
+
+\begin{note}{公開するときは}
+  合成音声を使った動画は、学内の LMS（Moodle など）や動画サイトの限定公開にとどめるのが安全です。音声だけを取り出して配布しないでください。詳しくは\ref{app:terms} を見てください。
+\end{note}
+
+%=============================================================
+\section{外に出してはならない情報}\label{sec:privacy}
+%=============================================================
+
+次の情報は、PC の外（クラウドの LLM・音声合成、外部の生成 AI）に出さないでください。
+\begin{itemize}
+  \item \textbf{音声データ}（講義の録音、自分の声の吹き込み、学習用の声）。アプリは音声をどこにも送りません。
+  \item \textbf{個人情報}（氏名・学籍番号・メールアドレス・電話番号など）
+  \item \textbf{講師以外の発言}（学生の質問など。名前を消しても、内容から本人が分かることがあります）
+\end{itemize}
+
+アプリの機能のうち、テキスト（スライドの文字やセリフ）が外に出るのは次の 3 つだけです。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  使う機能 & 外に出るもの \\
+  \midrule
+  全自動の LLM が OpenAI のとき & スライドの文字・セリフ・参考セリフの抜粋 \\
+  音声合成がクラウド（Microsoft／Google）のとき & セリフ \\
+  外部の生成 AI への依頼文（自分で貼り付ける） & スライドの文字・セリフ・参考セリフの抜粋 \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item 設定の \ui{ローカルだけで処理する} をオンにすると、上の 3 つを使えなくします。LLM は Ollama（PC の中）、音声合成は Windows の音声だけになります。
+  \item \textbf{個人情報や講師以外の発言を消すのは、利用者の責任です。}送る前に、セリフや依頼文を読んで直してください。
+  \item 出来上がった動画・字幕を公開するときも、学生の声や名前が入っていないか確かめてください。
+\end{itemize}
+
+%=============================================================
+\section{困ったとき}\label{sec:trouble}
+%=============================================================
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{52mm}X}
+  \toprule
+  症状 & 対処 \\
+  \midrule
+  「pdftotext の実行に失敗しました」 & Poppler が入っていないか、PATH が通っていません。MATLAB を再起動するか、設定の \ui{外部ツール} でフルパスを指定してください \\
+  MP4 に音声が入らない（\code{_video.mp4} と \code{.wav} ができる） & ffmpeg が見つかりません。\ref{sec:prepare} 章の手順で入れてください \\
+  読み上げが英語の声になる & 設定の \ui{音声} で日本語（ja-JP）の音声を選んでください \\
+  男性の声にしたい & \ui{音声合成エンジン} を「Windows 新音声 (WinRT)」にし、\ui{音声} で Microsoft Ichiro を選びます \\
+  読み方がおかしい & 読み替え辞書に登録するか、ひらがなで書き直します \\
+  ポインタが「見つかりません」 & スライドと同じ表記にしてください。数式や図の中は、画像をクリックして \code{[*x,y]} を使います \\
+  ポインタの位置がずれる & \ui{ポインタ確認} で確かめ、\code{[*x,y]} に置き換えます \\
+  LLM でセリフを作れない & アドオン・Ollama の起動・API キーを確かめてください（付録 \ref{app:llm}） \\
+  セリフを直したのに音声が変わらない & 出力先の \path{audio/cache} フォルダを消してから、もう一度実行します \\
+  文字化けする & セリフや辞書のファイルを UTF-8 で保存し直します \\
+  ソフトを入れたのに使えない & \ui{ヘルプ / 使える機能} → \ui{もう一度確認する} を押します \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+%=============================================================
+\appendix
+\clearpage
+\part*{付録}
+\addcontentsline{toc}{part}{付録}
+%=============================================================
+
+%=============================================================
+\section{環境設定の詳細}\label{app:setup}
+%=============================================================
+
+\subsection{Photoshop で画像化する}
+
+Photoshop が入っていれば、設定の \ui{PDF の画像化} で選べます。アプリが Photoshop を起動して操作し（Windows の COM）、終わると終了します（すでに開いていた場合は開いたままにします）。変換の間は Photoshop を操作しないでください。失敗したときは、Poppler があれば自動で pdftoppm に切り替えます。
+
+\subsection{LLM を使う}\label{app:llm}
+
+全自動のセリフ生成・翻訳の下書き・講義の内容からの書き直しに使います。
+\begin{enumerate}
+  \item MATLAB の \ui{アドオンの入手} で「Large Language Models (LLMs) with MATLAB」を入れます。
+  \item 次のどちらかを用意し、設定の \ui{LLM} と \ui{モデル名} を選びます。
+    \begin{description}
+      \item[Ollama（PC の中・無料）] スライドの内容を外に送りません。メモリ 16 GB 以上を推奨、GPU があると速くなります。
+\begin{Verbatim}
+winget install Ollama.Ollama
+ollama pull qwen2.5          (モデルは https://ollama.com/library で選ぶ)
+\end{Verbatim}
+      アプリからセリフを作るときは、Ollama が起動している（タスクトレイにアイコンがある）必要があります。
+      \item[OpenAI（クラウド・有料）] API キーを発行し、MATLAB を起動するたびに次を実行します。スライドの文字がクラウドに送られます（\ref{sec:privacy} 章）。
+\begin{Verbatim}
+setenv("OPENAI_API_KEY", "sk-...（自分のキー）")
+\end{Verbatim}
+    \end{description}
+\end{enumerate}
+
+\subsection{動作確認のテスト}
+
+MATLAB で \code{voicedslide} フォルダを開いて \code{runtests("tests")} を実行し、最後に Failed が 0 と出れば正常です。
+
+%=============================================================
+\section{設定項目の一覧}\label{app:settings}
+%=============================================================
+
+\ui{設定} タブで変えられます。\ui{プロジェクト保存…} で保存されます。
+
+{\small
+\begin{longtable}{>{\raggedright}p{20mm}>{\raggedright}p{38mm}>{\raggedright}p{28mm}p{58mm}}
+  \toprule
+  区分 & 項目 & 既定 & 説明 \\
+  \midrule
+  \endhead
+  表示 & 画面の言語 & 日本語 & 日本語／English（開き直すと反映） \\
+  表示 & 画面の明るさ & OS に合わせる & ライト／ダーク \\
+  外部への送信 & ローカルだけで処理する & オフ & オンで、PC の外に送る選択肢を使えなくする（\ref{sec:privacy} 章） \\
+  言語 & 音声の言語 & 日本語 & セリフの日本語／英語のどちらを読むか \\
+   & 字幕の言語 & 日本語 & 日本語／English／両方／なし \\
+   & MP4 に字幕トラック & オン & SRT は常に出力 \\
+  音声 & 音声の元 & 音声合成 & 音声合成／過去の講義の録音／自分の声で吹き込む \\
+   & 音声合成エンジン & Windows 標準 & Windows 新音声（男性の声）・クラウド・外部コマンド・講義の声に似せる・Style-Bert-VITS2・英語の音声（Kokoro）・日本語の音声（Open JTalk） \\
+   & 音声 & Haruka & エンジンの声（性別付きで表示） \\
+   & 全体の話速 & 1 & スライドごとの話速と掛け合わせる \\
+   & 前の無音／後の無音 & 0.5／1.0 秒 & 各スライドの読み上げの前後 \\
+   & セリフなしの表示 & 3 秒 & セリフが空のスライドの長さ \\
+   & 声を明るく & 6 dB & 録音・吹き込み・似せた声の高い音を持ち上げる（0 で使わない） \\
+   & マイク & システムの既定 & 吹き込み・マイクのテスト・学習用の声 \\
+   & 吹き込んでいないスライド & 音声合成で読む & 自分の声で吹き込むとき（\ref{app:takes}） \\
+   & 学習用の声で読む文 & セリフ（無ければ組み込みの文） & セリフ／組み込みの文（100 文。資料が無くても録れる。\ref{app:trainvoice}） \\
+   & 1 枚の最大の長さ（録音） & 90 秒 & 録音から整理するとき（\ref{app:recording}） \\
+   & 区間のないスライド（録音） & 音声合成で読む & 音声合成で読む／無音 \\
+   & 説明文・映っていなかった文・一致の下限・意味の近さ・埋め込みモデル（録音） & 自動・オン・5・使う・bge-m3 & 詳細。録音から整理の細かい調整（\ref{app:recording}） \\
+   & 参照音声・版・抑揚の倍率・学習したモデル & （空）・v2ProPlus・0.6 & 講義の声に似せるとき（\ref{app:clone}） \\
+   & Style-Bert-VITS2 のモデル・抑揚・話す長さ・話し方のスタイル・強さ & （空）・1・1.1・Neutral・1 & \ref{app:sbv2} \\
+   & Open JTalk の声 & M001（男性）・Mei（女性） & 日本語の音声（\ref{app:ojt}）。CC BY 3.0 \\
+   & Kokoro の声・場所 & af\_heart・（空 = 探す） & 英語の音声（\ref{app:kokoro}） \\
+  文字起こし & 文字起こしの方法 & 自動 & whisper.cpp → MATLAB の Whisper の順 \\
+   & モデル・パス・コマンド・言語・VAD のモデル・Python & 自動で探す & \ref{app:recording} \\
+  ポインタ & ポインタのモード & 半自動 & なし／手動／半自動／全自動 \\
+   & 指定ファイル & なし & 手動モードの CSV \\
+   & 載せ方 & 両方 & MP4／Premiere／両方 \\
+   & 形・色 & 光点・赤 & \ref{sec:pointer} 章 \\
+   & 1 回の表示 & 2.5 秒 & \\
+   & ポインタの大きさ & 20 px & 1080p での大きさ \\
+   & OCR で探す & オン & PDF の文字で見つからないとき画像から探す \\
+  LLM & LLM・モデル名 & OpenAI & 付録 \ref{app:llm} \\
+  効果音・BGM & スライドの切り替えの効果音 & なし & なし／チャイム／クリック／ポン（\ref{sec:bgm}） \\
+   & ポインタが出るときの効果音 & なし & なし／クリック／ポン／チャイム \\
+   & 効果音の大きさ & $-18$ dBFS & いちばん大きい所の大きさ \\
+   & 効果音のフォルダ & なし & ファイル名をセリフに \code{[!名前]} と書いて鳴らす \\
+   & BGM の音声ファイル & なし & WAV・MP3・M4A・AIFF・FLAC \\
+   & BGM の大きさ・話している間に下げる量 & $-32$ dBFS・10 dB & 下げる量 0 で下げない \\
+   & フェード・曲が短ければ繰り返す & 2 秒・オン & 詳細 \\
+  動画 & 「すべて実行」で作るもの & MP4 と XML & MP4／Premiere 用 XML／両方 \\
+   & フレームレート & 30 & 24／25／30／60 \\
+   & 横幅／縦幅 & 1920／1080 & \\
+   & サンプリング周波数・画質（CRF）・音声のビットレート & 48000・18・192 & 詳細 \\
+   & 合成音声の印（MP4） & いつも & いつも／講師の声と混ざるときか似せた声のときだけ／出さない \\
+   & 字幕 1 枚の最大文字数 & 40／80 & 日本語／英語。超える文は読点で分ける \\
+   & HTML も作る / 題 / 画質 / MP3 & オン / (空) / 85 / 64 kbps & \code{presentation.html} \\
+  外部ツール & PDF の画像化 & Photoshop & Photoshop／pdftoppm \\
+   & 各ツールのパス & 名前だけ & PATH が通っていなければフルパス \\
+  \bottomrule
+\end{longtable}
+}
+
+%=============================================================
+\section{ファイル形式}\label{app:format}
+%=============================================================
+
+どれも \textbf{UTF-8} で保存してください（Excel では「CSV UTF-8」）。
+
+\subsection{セリフ（Markdown 形式、.md）}
+\begin{Verbatim}
+<!-- コメントは読み上げられません -->
+# slide 1
+本日は、画像復元についてお話しします。
+@en
+Today, we talk about image restoration.
+
+# slide 2
+@padAfter 2
+まず[*ウェーブレット変換]を復習します。
+@en
+First, we review the [*wavelet transform|ウェーブレット変換].
+\end{Verbatim}
+\begin{itemize}
+  \item \code{# slide 番号}（\code{# 番号}・\code{## スライド 番号} も可）でスライドを区切ります。
+  \item \code{@en} の行から下は英語、\code{@ja} で日本語に戻ります（各スライドの始めは日本語）。
+  \item 日本語どうしの改行は詰めてつなぎ、英数字どうしは空白でつなぎます。
+\end{itemize}
+
+\subsection{セリフ（CSV 形式、.csv）}
+\begin{Verbatim}
+slide,text,text_en,rate,padBefore,padAfter
+1,本日は、画像復元についてお話しします。,"Today, we talk about image restoration.",,,
+2,まず[*ウェーブレット変換]を復習します。,,,,2
+\end{Verbatim}
+\code{slide} と \code{text} は必須です。同じ番号の行はつなげて 1 つのセリフになります。
+
+\subsection{ポインタ指定ファイル（手動モード、.csv）}
+\begin{Verbatim}
+slide,time,x,y,keyword,duration
+2,1.0,,,内容,2
+2,6.0,0.20,0.40,,
+3,5.0,,,,
+\end{Verbatim}
+\code{time} はスライドの開始からの秒（前の無音を含む）、\code{x,y} は位置（0〜1）、\code{x,y} が空なら \code{keyword} の語を探します。すべて空の行はポインタを消します。半自動で一度 \ui{音声生成} をしてから \ui{ポインタの時刻と位置を CSV に書き出し…} で書き出し、直して使うと楽です。
+
+\subsection{読み替え辞書（.csv）}
+\begin{Verbatim}
+from,to,lang
+AI,エーアイ,ja
+SNR,S N R,en
+\end{Verbatim}
+\code{lang} は、その言語の読み上げにだけ使う指定です（空欄は \code{ja}）。
+
+%=============================================================
+\section{日本語と英語}\label{app:bilingual}
+%=============================================================
+
+セリフは、スライドごとに日本語と英語の両方を書けます。\ui{音声の言語}（どちらを読むか）と \ui{字幕の言語}（日本語／English／両方／なし）は別々に選べます。
+\begin{itemize}
+  \item 英語のセリフは、\ui{スライド} タブの \ui{編集する言語} を English にして書きます（\code{.md} では \code{@en} の行から下）。
+  \item \textbf{翻訳の下書き}：\ui{セリフを作る} タブで \ui{方法} を「翻訳の下書き」にし、\ui{作る言語} を選んで \ui{セリフを作成} を押すと、もう一方の言語のセリフを LLM で翻訳します。誤りが混ざるので、必ず直してください。
+  \item 英語で話して日本語のスライドを指すには \code{[*degradation model|劣化モデル]}（読みながら指す）か \code{[*|劣化モデル]}（読まずに指す）と書きます。
+  \item 音声と違う言語の字幕は、そのスライドの読み上げの区間に、文字数の比で割り当てます。
+\end{itemize}
+
+%=============================================================
+\section{LaTeX（beamer）のソースにセリフを書く}\label{app:tex}
+%=============================================================
+
+\textbf{ひな形}：\code{templates/voicedslide-template.tex}（セリフ・英語のセリフ・\code{\textbackslash pointhere}・overlay の例）を写し、PDF の \ui{選ぶ…} で開くと組版して読み込みます（写した先でもそのまま組版できます）。英語版は \code{voicedslide-template-en.tex}（\code{\textbackslash narration[en]} だけで書く）。
+
+beamer でスライドを作っている場合は、\TeX{} のフレームの中にセリフを書けます。セリフは PDF には表示されず、PDF の中に添付ファイルとして埋め込まれます。\textbf{PDF 1 つを \ui{PDF…} で開けば}、アプリがセリフと位置を読み込みます。Overleaf で作った PDF でも使えます。
+
+\begin{Verbatim}
+\usepackage{s2vnarration}   % プリアンブルに追加 (LuaLaTeX で組版)
+
+\begin{frame}{画像復元}
+  \narration{このスライドでは[*画像復元]の考え方を説明します。}
+  \narration[en]{This slide explains [*image restoration|画像復元].}
+  \[ \mathbf{v} = \mathbf{H}\pointhere{H}\mathbf{x} + \mathbf{w} \]
+  \narration<2>{次に、[*@H]この行列 H で劣化した画像から、元の画像を推定します。}
+\end{frame}
+\end{Verbatim}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\ttfamily}lX}
+  \toprule
+  \normalfont 書き方 & 意味 \\
+  \midrule
+  \bs narration\{…\} & このフレームのセリフ（フレームの 1 枚目に付く） \\
+  \bs narration[en]\{…\} & 英語のセリフ \\
+  \bs narration<2>\{…\} & オーバーレイで分かれたページの 2 枚目に付ける \\
+  \bs pointhere\{名前\} & その位置を記録する（表示しない）。数式や TikZ の中でも使える \\
+  {[*@名前]} & セリフの中で、\texttt{\bs pointhere\{名前\}} の位置を指す \\
+  {[!名前]} & セリフの中で、ここで効果音を鳴らす（\ref{sec:bgm}） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \code{s2vnarration.sty} は共通の部品 SlideCore の \code{latex} フォルダ（\code{voicedslide} の中の \code{SlideCore}）にあります。アプリで \code{.tex} を開くと自動で使います。自分で組版するときや Overleaf では、\TeX{} と同じフォルダにコピーし、コンパイラを LuaLaTeX にします。
+  \item \TeX{} から読んだセリフは、アプリでは表示だけです（元の \TeX{} と食い違わないため）。\TeX{} を直して \ui{再読込 (\TeX{} / pptx)} を押します。
+  \item セリフの中の \code{%}・\code{#}・\code{&} は \code{\%}・\code{\#}・\code{\&} と書きます。\texttt{\bs alert\{…\}} などの命令は取り除かれ、中の文字だけを読みます。
+  \item 例は \path{samples/tex/sample_narration.tex} にあります。
+\end{itemize}
+
+%=============================================================
+\section{PowerPoint のノートにセリフを書く}\label{app:pptx}
+%=============================================================
+
+各スライドのノート（発表者用のメモ）にセリフを書き、アプリの \ui{PDF…} で \code{.pptx} を選ぶと、ノートを読み込み、PowerPoint で PDF に書き出し（同じフォルダに同じ名前で）、画像にします。非表示スライドは除きます。元の \code{.pptx} は変えません。
+
+ノートには \code{.md} と同じ書き方（\code{[*語]}・\code{@rate}・\code{@en}）ができます。\textbf{\code{@click} だけの行}を書くと、そのスライドをクリックの段階ごとのページに分け、セリフも区切りごとに割り当てます。
+\begin{Verbatim}
+そのまま割り戻すと、雑音が大きく増えてしまいます。
+@click
+そこで[*ペナルティ]を加えて、安定に推定します。
+\end{Verbatim}
+\begin{itemize}
+  \item 再現するのは「どの段階で何が見えているか」だけです。フェードや移動の動きは再現しません。
+  \item 書き出しの間（1 分ほど）は PowerPoint を操作しないでください。
+  \item PowerPoint がない PC でもノートは読めます。PDF は別の PC で書き出して同じフォルダに置いてください（\code{@click} の段階分けは使えません）。
+  \item 例は \path{samples/pptx/sample_slides.pptx} にあります。
+\end{itemize}
+
+%=============================================================
+\section{全自動のセリフ生成をうまく使う}\label{app:auto}
+%=============================================================
+
+\subsection{参考セリフ（過去の講義を参考にする）}
+
+前年度のセリフや、講義の書き起こし（Zoom の文字起こし \code{.vtt}、字幕 \code{.srt}、\code{.txt}）を \ui{セリフを作る} タブの \ui{参考セリフ} に指定すると、全自動でセリフを作るとき、スライドごとに関係する部分を選んで LLM に渡します。いつもの説明の仕方に近いセリフになります。
+\begin{itemize}
+  \item 話者名・時刻・「えー」などは自動で除きます。90 分の書き起こしをそのまま指定してもかまいません。
+  \item \ui{表示中のスライドの参考を見る} で、選ばれた部分をログに出せます。
+  \item 書き起こしに学生の発言や氏名が入っていないか、確かめてください（\ref{sec:privacy} 章）。
+\end{itemize}
+
+\subsection{外部の生成 AI に頼む}
+
+ChatGPT・Copilot・Claude など、ふだん使っている生成 AI に書いてもらうこともできます（アドオン不要）。
+\begin{enumerate}
+  \item \ui{セリフを作る} タブで \ui{作る言語} と \ui{対象} を選び、\ui{依頼文を書き出す…} を押します。依頼文はクリップボードにも入ります。
+  \item 生成 AI に依頼文を貼り付けます（スライドの PDF も添付すると、図や数式も読んでもらえます）。
+  \item 返事全体をコピーし、\ui{返事を取り込む} を押します。返事に書かれたスライドのセリフだけが置き換わります。
+\end{enumerate}
+依頼文に入ったスライドの文字と参考セリフは、そのサービスに送られます。所属機関が利用を認めているサービスを使ってください。
+
+%=============================================================
+\section{過去の講義の録音から作る}\label{app:recording}
+%=============================================================
+
+過去の講義の録音（Zoom の録音・録画など）を、新しいスライドの動画に生かす方法が 2 つあります。どちらも\textbf{音声もテキストも PC の外に出しません}。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  方法 & 結果 \\
+  \midrule
+  講義の内容から書き直す（おすすめ） & 各スライドで講師が話した内容を集め、PC の中の LLM で筋の通ったセリフに書き直し、音声合成で読む。講師に似せた声（\ref{app:clone}）で読むと、内容も声も講師に近くなる \\
+  録音から整理（切り貼り） & 講師本人の声の区間を、新しいスライドに沿って切り貼りする。声は本人だが、話のつながりが悪くなりやすい \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{用意するもの}
+
+\begin{itemize}
+  \item \textbf{録音}（\code{.m4a}・\code{.mp4}・\code{.wav} など）と、\textbf{文字起こし}（Zoom の \code{.vtt}、\code{.srt}、Whisper の \code{.json}）。名前の先頭が同じなら自動で組になります。
+  \item \textbf{録画}（画面共有の動画）を同じフォルダに置くと、話していたときに映っていたスライドを読み取って（OCR）手がかりにするので、いちばん確かになります。
+  \item 文字起こしがなければ、\ui{文字起こし (Whisper)} で PC の中で書き起こせます。設定の \ui{文字起こしの方法} が「自動」なら、whisper.cpp → MATLAB の Whisper の順に使えるものを使います（whisper.cpp のほうがずっと速く、1 時間 42 分の講義を GPU で 89 秒）。
+\end{itemize}
+
+\begin{note}{Whisper を入れる}
+  \begin{description}
+    \item[whisper.cpp] \code{whisper-cli} とモデル（\code{ggml-large-v3-turbo.bin} など）を \path{C:\whisper.cpp} か \path{%USERPROFILE%\whisper.cpp}（Linux・macOS は \path{~/.local/src/whisper.cpp}）に置けば自動で見つけます。話している区間を見つけるモデル（VAD）も、whisper.cpp のフォルダで \code{models/download-vad-model.sh silero-v6.2.0} を実行して入れてください（ないと、録音の始めの無音などで同じ文が続き、その間の講義が失われることがあります）。Windows の配布版（whisper-bin-*.zip）にはこのスクリプトがないので、次のファイルを落として \path{models} に置きます。
+\begin{Verbatim}
+https://huggingface.co/ggml-org/whisper-vad/resolve/main/
+    ggml-silero-v6.2.0.bin
+\end{Verbatim}
+    \item[MATLAB の Whisper] Deep Learning Toolbox、サポートパッケージ「Audio Toolbox Interface for SpeechBrain and Torchaudio Libraries」と、それが呼ぶ Python の torch・torchaudio（同じ版）・transformers（4 系）が要ります。Python の環境は \path{%LOCALAPPDATA%\s2v\python-whisper}（Linux・macOS は \path{~/.local/share/s2v/python-whisper}）に作ると、アプリが自動で使います。
+  \end{description}
+  使えるかどうかは、\ui{ヘルプ / 使える機能} の「文字起こし」に出ます。
+\end{note}
+
+\subsection{講義の内容から書き直す}
+
+\begin{enumerate}
+  \item スライドの PDF を開いて \ui{① 画像化} を押します。
+  \item \ui{講義の録音から} タブの \ui{録音} の \ui{フォルダ…} か \ui{ファイル…} で、録音（と録画）を指定します。何回分でも足せます。
+  \item 設定の LLM を \textbf{Ollama} にします（講義の書き起こしを LLM に渡すので、OpenAI では使えません）。
+  \item \ui{講義の録音から} タブの \ui{講義の内容から書き直す (おすすめ)} を押します。講師の説明・用語・例・順序を生かし、言いよどみや脱線を除いて、1 枚 450 字以内のセリフにします。説明が見つからないスライドは、スライドの文字から作ります。
+  \item \textbf{できたセリフを読んで直してください。}聞き違いや誤りが残ることがあります。
+  \item \ui{▶ すべて実行} で動画にします。
+\end{enumerate}
+
+\subsection{録音から整理する（切り貼り）}
+
+\begin{enumerate}
+  \item 上と同じく録音を指定し、\ui{講義の録音から} タブの \ui{録音から整理 (切り貼り)} を押します。文字起こしを文に分け（講師以外の話者と「えー」などを除く）、各文をいちばん関係の深いスライドに割り当て、\textbf{区間の表}（\code{（PDF名）_segments.csv}）に保存します。設定の \ui{音声の元} は「過去の講義の録音」になります。
+  \item \textbf{区間の表は必ず確かめてください。}関係の薄い説明が入ったり、学生の発言が残ったりします。直したら \ui{区間の表を読み込む…} で読み込みます。
+  \item \ui{▶ すべて実行} で、区間を切り出してつなぎ、音量をそろえて動画にします。
+\end{enumerate}
+
+\begin{itemize}
+  \item 区間の表の列は \code{slide}（スライド番号）・\code{start}・\code{end}（録音の中の秒）・\code{text}（字幕とポインタに使う文）・\code{media}・\code{transcript} です。行を消すとその区間を使いません。同じスライドの行は上から順につなぎます。
+  \item 区間のないスライドは、設定の \ui{区間のないスライド (録音)} に従い、セリフを音声合成で読むか無音にします。別の録音を指定して \ui{空いたスライドを埋める} を押すと、区間のないスライドだけをその録音で埋めます。
+  \item Ollama で埋め込みモデル（\code{ollama pull bge-m3}）を入れておくと、言い回しが違っても意味の近い文を選べます。
+  \item 合成音声のスライドの間、MP4 の右上に「合成音声」の印と、使ったモデルの名前が出ます（右に黒帯があれば帯の中に折り返し、スライドには重ねません。既定は「いつも」。設定の \ui{合成音声の印 (MP4)} を「出さない」にすれば消せます）。
+\end{itemize}
+
+%=============================================================
+\section{自分の声で吹き込む}\label{app:takes}
+%=============================================================
+
+\begin{enumerate}
+  \item 設定の \ui{音声の元} を「自分の声で吹き込む」にし、\ui{マイク} で使うマイクを選びます。
+  \item \ui{マイクのテスト} を押し、窓の \ui{スタート}を押します（窓の大きなボタンは、クリックするか、キーボードのスペースキーで押せます）。「黙っていてください」の 3 秒ほどは黙り（部屋の雑音を測ります）、次に出るセリフに目を通して \ui{読む準備ができた} を押します。3・2・1 と合図の音のあとに読んで \ui{読み終えた} を押します（5〜30 秒）。5 秒たつ前に押すと「もうすぐ止めます」と出て、5 秒まで録ってから止まります。Esc か \ui{閉じる} でいつでも閉じられます。部屋の雑音（-60 dBFS 以下）・声の大きさ（-32〜-12 dBFS。動画では -20 dBFS にそろえます）・音割れ（いちばん大きい所 -3 dBFS 以下）・声と雑音の差（30 dB 以上）が ◎（目安どおり）/ ○（このままで録音できる。より良くする直し方を添えます）/ ×（直さないと向かない）で出て、録った声が再生されます（保存はしません）。いちばん効く問題と、その直し方・次に押すボタン（\ui{もう一度テストする} など）が大きく出ます。調べるのはマイクと部屋で、読み方ではありません。結果が出たら終わりで、\ui{閉じる} で窓を閉じます（◎ でなくても終われます。結果はアプリを開いている間だけ覚えます）。雑音と声のスペクトルも出し、電源のハムや、8 kHz より上の声がない（Bluetooth のヘッドセットなど）ことと、息の吹かれも知らせます。黙っている間が -90 dBFS より小さければ、マイクが雑音を消している（ノイズ抑制）ので雑音は判定せず、学習用の声には向かないことがあると知らせます。後からつないだマイクも、\ui{マイク} の欄を開くと一覧に出ます（設定には機器の名前を保存します）。窓の上の \ui{入力の音量} のスライダーで、OS の設定の入力の音量を変えられます。声が小さすぎる・大きすぎる結果のときは \ui{入力の音量を上げてテストし直す} のボタンが出ます（OS の設定なので、アプリを閉じても残ります）。録音中は、入力の大きさ・波形・スペクトログラムが出ます。
+  \item スライドを選び、\ui{● 録音} を押して、表示されたセリフを読みます。読みながら\textbf{スライドをクリックすると、その時刻にポインタがその位置を指します}。
+  \item \ui{■ 録音終了} で保存します（ほかのスライドに移っても止まって保存されます）。吹き込んだスライドには、一覧に「●」が付きます。
+  \item \ui{▶ 試聴} で聞き直せます。もう一度 \ui{● 録音} で吹き込み直せます（前の 1 回分は残ります）。
+  \item \ui{▶ すべて実行} で動画にします。前後の無音を切り、音量をそろえます。
+\end{enumerate}
+\begin{itemize}
+  \item 吹き込みは \path{（出力先）/takes/slideNN.wav} に保存します。
+  \item クリックしなかったスライドは、セリフの \code{[*語]} の印で指します（時刻は文字数の比で推定）。
+  \item 吹き込んでいないスライドは、設定の \ui{吹き込んでいないスライド} で「音声合成で読む」か「無音」を選びます。
+  \item マイクは Windows の \ui{設定} → \ui{サウンド} → \ui{入力} で選んだものを使います。MATLAB にマイクの使用を許可してください。
+\end{itemize}
+
+%=============================================================
+\section{講師の声に似せて読む（GPT-SoVITS）}\label{app:clone}
+%=============================================================
+
+セリフを、\textbf{講師本人に似せた声}で読ませます。PC の中で行い、音声もテキストも外に出しません。GPT-SoVITS（MIT ライセンス）を使います。NVIDIA の GPU があると速くなります（1 枚 30 秒ほど）。
+
+\begin{enumerate}
+  \item GPT-SoVITS を入れます。次のどれかに置けば自動で見つけます。
+    \begin{itemize}
+      \item Windows（配布版）: \path{C:\GPT-SoVITS} または \path{%USERPROFILE%\GPT-SoVITS}
+      \item Linux・macOS: \path{~/.local/src/GPT-SoVITS}
+    \end{itemize}
+  \item 録音から整理した後（\ref{app:recording}）、\ui{講義の録音から} タブの \ui{声の見本を切り出す} を押すと、講師の声から 4〜9 秒の見本を 20 個、\path{（出力先）/voice} に作ります。\textbf{学生の声などが入っていないか、必ず聞いて確かめてください。}
+  \item 設定の \ui{音声合成エンジン} を「講義の声に似せる (GPT-SoVITS)」にし、\ui{参照音声} に見本を 1 つ選びます。落ち着いて読んだ 5〜10 秒の声を選ぶと、いちばん自然になります。
+  \item \ui{抑揚の倍率}（既定 0.6）で抑揚を穏やかにできます。教室で声を張った講義の声は、そのまままねると強く聞こえるためです。
+\end{enumerate}
+
+\subsection{講師の声で学習し直す（上級者向け）}
+
+学習前のモデルでは、日本語の読み方に不自然ななまりや抑揚が出ることがあります。講師の声で学習し直すと、声と話し方が近づきます（20 分の声で、GPU で 2 分ほど）。
+\begin{enumerate}
+  \item MATLAB で講義全体から声を切り出します。話し終えて間がある所（終わりの後に 0.25 秒以上の無音）だけを、前後に余白を付けて切り出します。話の途中で切れた声で学習すると、文の終わり（「です」「ます」）を落とすモデルになるためです。文字起こしは、VAD を使って書き起こしたものを指定します。
+\begin{Verbatim}
+vs.voiceSamples(区間の表, cfg, 出力先, 600, unit="cue", ...
+    minSec=2, maxSec=12, padBefore=0.1, padAfter=0.5, ...
+    minPause=0.25, onlyAssigned=false, transcript=文字起こしの json)
+\end{Verbatim}
+  学生の声などが入っていないものだけを \code{train.list} に残します（1 行が \code{WAVのパス|話者|ja|文}）。
+  \item GPT-SoVITS の Python で学習します。
+\begin{Verbatim}
+python tools/sovits_train.py --root <GPT-SoVITS> --list train.list --exp 名前
+\end{Verbatim}
+  \item 最後に出る \code{SOVITS_WEIGHTS} と \code{GPT_WEIGHTS} のファイルを、設定の \ui{学習した声のモデル}・\ui{学習した話し方のモデル} に指定します。学習したモデルでは、抑揚の倍率を 1（変えない）にしても自然に聞こえることが多いです。
+\end{enumerate}
+
+\subsection{学習用の声を録る（読み上げ）}\label{app:trainvoice}
+
+講義の録音だけで学習すると、文の終わり（「です」「ます」）を落としやすくなります。セリフを 1 文ずつ読み上げた声を足すと良くなります。
+資料が無くても録れます。設定の \ui{学習用の声で読む文} が「セリフ（無ければ組み込みの文）」（既定）ならセリフが無いとき、「組み込みの文」ならいつも、アプリに入っている組み込みの文（100 文。文の終わり・さ行・しゃ行・ぱ行などがそろうように書いた講義の話し方の文）を読みます。
+\begin{enumerate}
+  \item PDF を開いて \ui{① 画像化} を押し、\ui{マイクのテスト} でマイクを確かめます（窓の上に最後のテストの結果が出ます。今のマイクでまだなら、テストを勧めます）。
+  \item \ui{スライド} タブの \ui{学習用の声を録る…} を押すと、別の窓に「」で囲んだセリフが 1 文ずつ出ます。
+  \item \ui{● 録る}を押すと、合図の音のあとにすぐ録り始めます（1 文ごとには数えません）。「」の中を文の終わりまで言い切って読みます。読み間違えたときは \ui{■ 止める} で止めると、確かめず保存もしないので、録り直します。読み終えて 1 秒ほど黙ると自動で止まり、音割れ・声の大きさ・雑音（声との差 30 dB 未満は ×、ノイズ抑制は ○ で知らせます）・話し終えた後の間・書き起こし（PC の中の Whisper）を確かめて、◎ か ○ なら保存して次の文に進みます。確かめている間は「確かめています」、録れたらすぐ次の文を出し、2 秒の間「✓ 録れました → 次の文へ」と残りの時間（黒い四角が減っていきます）を大きく出します（この間に次の文に目を通します）。この間に\ui{● 録る}かスペースキーを押すと、待たずに次の文を録り始めます。× なら「× 録り直してください」と出します。雑音はソフトで取り除かないので、静かな所で口元のマイクで録ります。
+  \item 声がそろったら、窓の \ui{この声で学習する…} を押し、モデルの名前と学習の周回数を確かめて \ui{学習を始める} を押します（Style-Bert-VITS2 と NVIDIA の GPU が要ります。50 文なら 20 分ほど）。学習は裏で進み、窓の上に「声の学習: 1200 / 3900 ステップ・残りおよそ 12 分」のように出ます。終わったら \ui{このモデルを使う} で読み上げの声にします（アプリを開き直した後も、この窓を開くと出ます）。設定の \ui{Style-Bert-VITS2 のモデル} の \ui{…} は、学習したモデルの置き場所（Style-Bert-VITS2 の \texttt{model\_assets}）から始まります。GPU の無い PC では、\ui{書き出す (暗号化)…} で GPU のある PC に運んで学習します。
+  \item 集めた声の一覧 \code{samples.list} は、学習のスクリプトの \code{--list} にも渡せます。まず録る 50 文（4〜5 分）を、「です」「ます」で終わる文・音の種類が広く出る文・長すぎない文から選んで先に出し、窓の上に「まず録る文: 録ってある 12 / 50 文」のように出ます。残りは「追加で録る文」です。
+\end{enumerate}
+吹き込みは AnimatedSlide（同じ PDF を同じ出力先で開き、\ui{代理モードの声} を「吹き込み」に）の代理モードの声にも使えます。
+
+録った声は窓を閉じても保存先に残り、開き直すと続きの文から録ります。最初から録り直すときは、窓の \ui{録った声をすべて消す…} を押し、確かめの画面で \ui{消す} を押します（その保存先の声をすべて消して 1 文目から。元に戻せないので、残したい声は先に書き出します）。
+
+別の PC で学習するときは、窓の \ui{書き出す (暗号化)…} で USB メモリなどに保存し（クラウドの同期フォルダには書き出せません）、学習する PC で \ui{取り込む…} で取り込みます。書き出すときに決めた\textbf{合言葉}で声を暗号化し（\code{.s2vtrain}。AES-256-GCM）、取り込むときにその合言葉を入れます。合言葉はどこにも保存しないので、ファイルとは別の手段で覚えておいてください。運び終えたら途中のコピーは消してください。
+
+\textbf{アプリは、録った声・学習用の一覧・学習した声のモデルをネットワークに送りません。}ただし、アプリの外のツールを使うときは外に出ることがあります（学習のツールの Hugging Face などへの書き出し、クラウドの同期フォルダ、声のファイルを渡した生成 AI やクラウドのサービス）。使う前に、そのツールの設定と送り先を確かめてください。
+
+\textbf{録った声はこの PC の中だけに保存し、外に出しません。}保存先は同期されないフォルダ（\path{~/.local/share/s2v/voice_train}、Windows は \path{%LOCALAPPDATA%\s2v\voice_train}）で、本人だけが読める権限にします。
+
+\subsection{講師の声で学習した日本語向けの音声（Style-Bert-VITS2）}\label{app:sbv2}
+
+日本語の読みとアクセントのために作られた \textbf{Style-Bert-VITS2 の JP-Extra 版}を、講師の声で学習させて読ませます。GPT-SoVITS より、日本語として自然に聞こえやすい方法です。参照音声は要りません。NVIDIA の GPU が必要です。
+\begin{enumerate}
+  \item Style-Bert-VITS2 を次のどれかに入れ、そのフォルダで下を実行します（学習の元のモデルと日本語の BERT、約 6 GB）。
+    \begin{itemize}
+      \item Linux・macOS: \path{~/.local/src/Style-Bert-VITS2}
+      \item Windows: \path{%USERPROFILE%\Style-Bert-VITS2} または \path{C:\Style-Bert-VITS2}
+    \end{itemize}
+\begin{Verbatim}
+python3.10 -m venv .venv
+.venv/bin/pip install "torch==2.3.1" "torchaudio==2.3.1" \
+    --index-url https://download.pytorch.org/whl/cu121
+.venv/bin/pip install -r requirements.txt "transformers<4.50"
+.venv/bin/python initialize.py --skip_default_models
+\end{Verbatim}
+  \item 上と同じ \code{train.list} で学習します（20 分の声で、GPU で 35 分ほど）。
+\begin{Verbatim}
+.venv/bin/python <voicedslide>/tools/sbv2_train.py \
+    --root . --list train.list --name 名前
+\end{Verbatim}
+  \item 最後に出る \code{SBV2_MODEL} のファイルを設定の \ui{Style-Bert-VITS2 のモデル} に指定し、\ui{音声合成エンジン} を「講師の声で学習した日本語向けの音声 (Style-Bert-VITS2)」にします。\ui{抑揚の倍率} と \ui{話す長さの倍率} で話し方を変えられます。
+\end{enumerate}
+Style-Bert-VITS2 のプログラムは AGPL-3.0 で、アプリには入れずに別のプログラムとして呼び出します。学習の元のモデルの利用条件は、Style-Bert-VITS2 の \path{docs/TERMS_OF_USE.md} に従ってください。
+
+\begin{note}{注意}
+  \textbf{学習した声のモデルは公開・共有しないでください。}モデルは本人の声そのものなので、渡すとだれでもその声で話させられます。モデル（\code{.safetensors}・\code{.pth}・\code{.ckpt}）と学習に使った声は PC の中だけに置き、クラウド（MATLAB Drive・OneDrive など）や Hugging Face に上げないでください。学習のスクリプトは、Linux・macOS ではこれらのフォルダを本人だけが読める権限にします。
+
+  本人以外の声を似せないでください。公開するときは、合成音声を使っていることを概要欄などにも書いてください（動画の右上には「合成音声」の印が出ます）。
+\end{note}
+
+\subsection{日本語の音声（Open JTalk / pyopenjtalk）}\label{app:ojt}
+
+Windows の音声が無い PC でも、日本語のセリフを PC の中で読ませます。\textbf{pyopenjtalk} を Python の環境（\path{~/.local/share/slc/python-tts}。Windows は \code{pyopenjtalk-plus[onnxruntime]} を \path{%LOCALAPPDATA%\slc\python-tts}。\code{[onnxruntime]} は「何」の読み分け用）に入れ、声は女性の Mei（同梱）か男性の M001（HTS Voice「NIT ATR503 M001」）から選びます。M001 は Open JTalk の配布元の \code{hts\_voice\_nitech\_jp\_atr503\_m001-1.05.tar.gz} から \code{nitech\_jp\_atr503\_m001.htsvoice} を \path{~/.local/share/slc/htsvoice/}（Windows は \path{%LOCALAPPDATA%\slc\htsvoice}）に置きます。設定の \ui{音声合成エンジン} を「日本語の音声 (Open JTalk / pyopenjtalk)」、\ui{Open JTalk の声} を選びます。どちらの声も CC BY 3.0 で、動画の「合成音声」の印に表示が自動で入ります。語の時刻は返さないので、ポインタの時刻は文字数の比で推定します。
+
+\subsection{英語の音声（Kokoro）}\label{app:kokoro}
+
+英語のセリフを、自然な英語の声で読ませます。\textbf{Kokoro}（Kokoro-82M。Apache-2.0）を PC の中で動かすので、セリフも音声も外に出ません。GPU は要りません。日本語は読めません（英語のセリフ専用）。
+\begin{enumerate}
+  \item Kokoro を \path{~/.local/share/slc/kokoro}（Windows は \path{%LOCALAPPDATA%\slc\kokoro}）に入れます。中に \code{python}（kokoro-onnx と soundfile を入れた Python の環境）と \code{models}（\code{kokoro-v1.0.onnx}・\code{voices-v1.0.bin}、約 350 MB）を置きます。
+\begin{Verbatim}[fontsize=\small]
+uv venv --python 3.12 python
+uv pip install --python python/bin/python kokoro-onnx soundfile
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+\end{Verbatim}
+  Windows では、uv が無ければ Python 3.12 の \code{venv} でも入ります（コマンド プロンプトで。ARM64 の Windows でも x64 の Python で動きます）。
+\begin{Verbatim}[fontsize=\small]
+mkdir %LOCALAPPDATA%\slc\kokoro\models
+cd /d %LOCALAPPDATA%\slc\kokoro
+py -3.12 -m venv python
+python\Scripts\python.exe -m pip install kokoro-onnx soundfile
+cd models
+curl.exe -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl.exe -LO https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+\end{Verbatim}
+  \item 設定の \ui{音声合成エンジン} を「英語の音声 (Kokoro。PC の中)」、\ui{音声の言語} を English にします。
+  \item \ui{Kokoro の声} を選びます（既定は af\_heart = 米国・女性。ほかに 27 種）。
+  \item 読み違いは、読み替え辞書の \code{lang} の列を \code{en} にした行で直します（空の行は日本語の声だけに使う）。
+\end{enumerate}
+Kokoro-82M（Apache-2.0）・kokoro-onnx（MIT）・espeak-ng（GPL-3.0）は、アプリに入れずに別のプログラムとして呼び出します。表示義務はありません。
+
+\subsection{英単語の読み（e2k）}\label{app:e2k}
+
+日本語の声は、辞書に無い英単語をアルファベットの羅列で読みます（clone →「シー・エル・オー・エヌ・イー」）。\textbf{e2k}（英語をカタカナにする小さなモデル。CPU で動く）を入れておくと、日本語のセリフの英単語をカタカナの読みにしてから声を作ります（clone → クローン、GitHub → ギットハブ）。両アプリで共通です。
+\begin{enumerate}
+  \item \path{~/.local/share/slc/e2k}（Windows は \path{%LOCALAPPDATA%\slc\e2k}）に Python の環境 \code{python} を作り、e2k を入れます。
+\begin{Verbatim}[fontsize=\small]
+python3 -m venv python
+python/bin/python -m pip install e2k
+\end{Verbatim}
+  Windows では \code{py -3.12 -m venv python} と \code{python\Scripts\python.exe -m pip install e2k}。
+  \item 入れるだけで効きます（設定はありません）。すべて大文字の略語（PSNR）・1 文字の語・英単語らしくない語（tmux）は、今までどおり 1 文字ずつ読みます。
+  \item 読み替え辞書の行が先に効きます。読みが違う語は辞書で直します（\code{Python,パイソン}）。英語のセリフには使いません。
+\end{enumerate}
+e2k（Unlicense。モデルは Wiktionary・JMdict/EDICT（CC BY-SA）と CMUDict（BSD）から学習）は、アプリに入れずに別のプログラムとして呼び出します。
+
+%=============================================================
+\section{Premiere Pro で仕上げる}\label{app:premiere}
+%=============================================================
+
+\ui{⑤ XML / SRT 出力} で \code{presentation.xml} と字幕を作っておきます（メニューの名前は版によって少し違います。Premiere Pro 2026 で確認）。
+
+\begin{enumerate}
+  \item \textbf{読み込む}：新規プロジェクトを作り、画面左上を \ui{編集} にして \ui{ファイル} → \ui{読み込み…}（Ctrl+I）で \code{presentation.xml} を選びます（\ui{読み込み} タブの画面では XML が出ないことがあります）。プロジェクトパネルのシーケンス \code{presentation} は\textbf{ダブルクリックで開きます}（タイムラインにドラッグすると、それを 1 本の帯として入れた同じ名前のシーケンスがもう 1 つできます。できてしまったら、V1 にスライドが並ぶ方を開きます）。
+  \item \textbf{タイムライン}：V1 がスライド、V2 がポインタ（透過 PNG）、A1 が音声、A2 が BGM、A3 が効果音です（BGM・効果音は設定で選んだときだけ。\ref{sec:bgm}）。要らないポインタは V2 のクリップを消し、位置は \ui{エフェクトコントロール} → \ui{モーション} → \ui{位置} で直します。
+  \item \textbf{字幕}：再生ヘッドを先頭に置き、\ui{ウィンドウ} → \ui{テキスト} → \ui{キャプション} の「ファイルからキャプションを読み込み」で \code{presentation_ja.srt} を選びます（形式は「サブタイトル」、開始位置は「シーケンスの開始」）。
+  \item \textbf{書き出す}：\ui{ファイル} → \ui{書き出し} → \ui{メディア…}（Ctrl+M）で、形式 H.264 にして書き出します。
+\end{enumerate}
+
+\begin{itemize}
+  \item \textbf{メディアがオフライン}：XML には作った PC での絶対パスが入っています。別の PC やフォルダで開いたときは、アプリで出力し直すか、右クリック → \ui{メディアをリンク} で選び直します。
+  \item \code{.xml} が Edge に関連付けられた PC では、エクスプローラーで種類が「Microsoft Edge HTML Document」と出ます。これが XML です。
+\end{itemize}
+
+%=============================================================
+\section{合成音声を使うときの注意}\label{app:terms}
+%=============================================================
+
+合成音声の扱いは、\textbf{使う音声合成エンジンの利用規約}に従います。動画を公開する前に、最新の規約を自分で確かめてください。Windows 標準／Windows 新音声は、動画での公開や商用利用についての明文の規定が確認できていません（2026 年 10 月時点）。
+
+\begin{enumerate}
+  \item \textbf{公開は限定的に}：学内の LMS や動画サイトの限定公開にとどめるのが安全です。
+  \item \textbf{音声だけを取り出して配布しない}：\code{presentation.wav} や \code{audio} フォルダは中間ファイルです。
+  \item \textbf{声をまねる AI の学習に使わない}：合成した音声を、音声モデルの学習に使わないでください。
+  \item \textbf{なりすましに使わない}：実在の人の発言のように見せず、必要に応じて「合成音声を使用しています」と書きます。
+  \item \textbf{入力する文章の権利}：セリフやスライドは、自分で作ったものか、使用が認められたものにします。
+\end{enumerate}
+この付録は利用上の目安で、法的な助言ではありません。迷うときは、所属機関の担当部署に相談してください。
+
+%=============================================================
+\section{Windows 以外（macOS・Linux）で使う}\label{app:other}
+%=============================================================
+
+動作の確認は一部だけです（Linux の MATLAB R2026b で、テスト・\TeX{} の組版・Open JTalk の音声合成・MP4 の書き出しまで確認。macOS は未確認）。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lX}
+  \toprule
+  機能 & macOS・Linux での代わり \\
+  \midrule
+  音声合成 & \textbf{外部コマンド}（macOS の \code{say}、Linux の Open JTalk・espeak-ng）、クラウド、講師の声に似せる \\
+  PDF の画像化 & Poppler だけ（Photoshop は Windows の COM で操作するため使えません） \\
+  動画 & ffmpeg（macOS は Premiere Pro も使えます） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item 設定の \ui{音声合成エンジン} を「外部コマンド」にし、\ui{外部コマンド} の欄にコマンドを書きます。\texttt{\{in\}} が読む文章のファイル、\texttt{\{out\}} が書き出す WAV に置き換わります。欄が空なら、アプリが起動時に入っているツールを見つけて入れます。
+\begin{Verbatim}
+say -v Kyoko --data-format=LEI16@22050 -o "{out}" -f "{in}"     (macOS)
+open_jtalk -x /var/lib/mecab/dic/open-jtalk/naist-jdic \
+  -m /usr/share/hts-voice/nitech-jp-atr503-m001/nitech_jp_atr503_m001.htsvoice \
+  -ow "{out}" "{in}"                          (Linux。1 行で書く)
+\end{Verbatim}
+  \item 入れ方（Ubuntu の場合。macOS は \code{brew install poppler ffmpeg}）：
+\begin{Verbatim}
+sudo apt install poppler-utils ffmpeg
+sudo apt install open-jtalk open-jtalk-mecab-naist-jdic \
+    hts-voice-nitech-jp-atr503-m001
+\end{Verbatim}
+  \item 外部コマンドは語ごとの時刻を返さないので、ポインタの時刻は文字数の比で推定します。
+\end{itemize}
+
+\end{document}

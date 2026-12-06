@@ -1,0 +1,15 @@
+# latexmkrc --- VoicedSlide のひな形 (beamer)
+#   latexmk voicedslide-template.tex  -> voicedslide-template.pdf
+# アプリで tex を開いて組版するときは、この設定が無くても sty の場所をアプリが教えます。
+
+$pdf_mode      = 4;   # lualatex で直接 PDF
+$lualatex      = 'lualatex %O -interaction=nonstopmode -synctex=1 %S';
+$pdf_previewer = 'exit';
+$max_repeat    = 5;
+$clean_ext     = 'nav snm vrb run.xml s2v';
+
+# s2vnarration.sty は共通の部品 SlideCore の latex/
+# (開発用: 隣の ../../SlideCore、MATLAB Drive の写し: 同梱の ../SlideCore、または環境変数 SLIDECORE_ROOT)
+ensure_path('TEXINPUTS', '../../SlideCore/latex//');
+ensure_path('TEXINPUTS', '../SlideCore/latex//');
+ensure_path('TEXINPUTS', $ENV{'SLIDECORE_ROOT'} . '/latex//') if $ENV{'SLIDECORE_ROOT'};

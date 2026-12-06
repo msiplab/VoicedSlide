@@ -1,0 +1,895 @@
+%%
+%% VoicedSlide 入門 --- 初心者向けマニュアル (beamer)
+%%
+%% ビルド       latexmk voicedslide-tutorial.tex   (s2vnarration.sty は latexmkrc で共通の部品 SlideCore の latex/ から読む)
+%% 動画にする   VoicedSlideApp("docs/tutorial/voicedslide-tutorial.tex")  または  makeTutorialVideo
+%%              セリフは各フレームの \narration{…} に書き，組版すると PDF に埋め込まれる．
+%%              読み方の補正は voicedslide-tutorial_dict.csv．[*語] は読み上げに合わせてポインタが指す語．
+%%
+%% スタイルは講義スライド用のスタイルにならう．
+%% 1 frame = 1 ページ (動画の 1 枚)．overlay は使わない．
+%% 画面の写真 figures/app-*.png は，この PDF をアプリで開いて撮る (README の手順)．
+%%
+\documentclass[11pt]{beamer}
+\usepackage{voicedslidetutorial}
+\usepackage{s2vnarration}
+
+\title[VoicedSlide 入門]{VoicedSlide 入門}
+\subtitle{PDF とセリフからナレーション付き動画を作る}
+\author[村松 正吾]{村松 正吾}
+\institute[新潟大学]{新潟大学 工学部 工学科 電子情報通信プログラム\\新潟大学大学院 総合学術研究科 アニメ・映像資源科学プログラム}
+\date[2026年10月]{2026年10月\\[1mm]{\footnotesize 対応するアプリのバージョン：1.17.0（2026-12-06）}}
+
+\begin{document}
+
+%=============================================================
+\begin{frame}
+  \narration{VoicedSlide 入門へようこそ。
+    このアプリを使うと、PDF のスライドとセリフから、[*ナレーション付き動画]を作ることができます。
+    この動画も、このアプリで作っています。}
+  \narration[en]{Welcome to Introduction to VoicedSlide. With this app, you can create [*narrated videos|ナレーション付き動画] from PDF slides and scripts. This video was also made with this app.}
+  \titlepage
+\end{frame}
+
+%=============================================================
+\section{はじめに}
+%=============================================================
+\contentsframe[{\narration{今日の内容です。
+  まず[*はじめに]、このアプリでできることと、必要なものを紹介します。
+  続いて環境設定、基本の使い方、レーザーポインタ、出力と仕上げの順に説明します。}
+  \narration[en]{Here is today's outline. First, we [*introduce|はじめに] what this app can do and what you need. Then we explain the setup, basic usage, the laser pointer, and output and finishing, in that order.}}]
+
+\begin{frame}{VoicedSlide でできること}
+  \narration{入力は、[*スライドの PDF]と、スライドごとの[*セリフ]です。
+    アプリが読み上げの音声を作り、スライドと音声のタイミングをそろえて、[*MP4 動画]と、[*Premiere 用 XML]を出力します。
+    [*日本語音声で読み上げ]、声は男性と女性から選べます。
+    [*自分の声]で吹き込んだり、過去の講義の録音を使ったりすることもできます。
+    読み上げに合わせて、[*レーザーポインタ]でスライド上の語を指すこともできます。}
+  \narration[en]{The inputs are the [*slide PDF|スライドの PDF] and [*a script|セリフ] for each slide. The app synthesizes the narration, synchronizes the slides with the audio, and outputs an [*MP4 video|MP4 動画] and an [*XML file for Premiere|Premiere 用 XML]. The narration is [*read aloud by speech synthesis|日本語音声で読み上げ], with a male or female voice of your choice. You can also record [*your own voice|自分の声] or use recordings of past lectures. A [*laser pointer|レーザーポインタ] can also point to words on the slide as they are read.}
+  \centering
+  \begin{tikzpicture}[font=\small,>=Stealth,
+      box/.style={draw=msipmain,fill=msipmainlight,rounded corners,align=center,minimum height=9mm,text width=27mm},
+      app/.style={draw=msipmain,fill=msipmain,text=white,rounded corners,align=center,minimum height=16mm,text width=24mm,font=\bfseries},
+      outbox/.style={draw=msipcool,fill=msipcoollight,rounded corners,align=center,minimum height=9mm,text width=28mm}]
+    \node[box] (pdf) {スライドの PDF};
+    \node[box,below=4mm of pdf] (txt) {セリフ};
+    \node[app,right=9mm of $(pdf.east)!.5!(txt.east)$] (app) {VoicedSlide\\{\normalfont\scriptsize MATLAB アプリ}};
+    \node[outbox,right=9mm of app,yshift=7mm] (mp4) {MP4 動画};
+    \node[outbox,right=9mm of app,yshift=-7mm] (xml) {Premiere 用 XML\\と字幕};
+    \draw[->,thick,msipmain] (pdf) -- (app);
+    \draw[->,thick,msipmain] (txt) -- (app);
+    \draw[->,thick,msipcool] (app) -- (mp4);
+    \draw[->,thick,msipcool] (app) -- (xml);
+  \end{tikzpicture}
+  \vskip3mm
+  \begin{itemize}
+    \item 日本語音声で読み上げ（男性・女性を選択）
+    \item \positive{自分の声}の吹き込み・過去の講義の録音も使える
+    \item セリフは手動・半自動・全自動（LLM）
+    \item 読み上げに合わせて\positive{レーザーポインタ}
+    \item スライド・音声・字幕のタイミングを自動で調整
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{必要なもの}
+  \narration{必要なものを確認しましょう。
+    [*Windows 11]と MATLAB、それに四つの Toolbox は必須です。
+    [*どちらか必須]のものは、同じ区分の中のどれか一つがあれば動きます。
+    PDF を画像にするツールは Adobe Photoshop か Poppler、動画を出力するツールは Adobe Premiere Pro か ffmpeg です。
+    なお、MATLAB Online では動きません。}
+  \narration[en]{Let's check what you need. [*Windows 11], MATLAB, and four toolboxes are required. For items marked as [*one-of-these|どちらか必須], any one item in the same category is enough. To convert PDFs to images, use Adobe Photoshop or Poppler; to output videos, use Adobe Premiere Pro or ffmpeg. Note that the app does not run on MATLAB Online.}
+  \scriptsize
+  \begin{tabular}{@{}lp{.6\textwidth}l@{}}
+    \hline
+    区分 & もの & 必要 \\ \hline
+    基本 & Windows 11，MATLAB，Toolbox（Audio / Signal / Image / Text Analytics） & \alert{必須} \\
+    音声合成 & Windows 標準（Haruka）／ Windows 新音声（Ichiro など） & \alert{どちらか必須} \\
+    PDF を画像にする & Adobe Photoshop ／ Poppler（pdftoppm） & \alert{どちらか必須} \\
+    動画を出力する & Adobe Premiere Pro ／ ffmpeg & \alert{どちらか必須} \\
+    PDF の文字を読む & Poppler（pdftotext），Computer Vision Toolbox & 推奨 \\
+    そのほか & LaTeX（\TeX{} 入力），LLM（OpenAI ／ Ollama），Whisper（文字起こし），マイク & 任意 \\
+    \hline
+  \end{tabular}
+  \vskip3mm
+  \begin{vnote}{注意}
+    MATLAB Online では動かない（Windows の音声合成を使うため）
+  \end{vnote}
+\end{frame}
+
+%=============================================================
+\section{環境設定}
+%=============================================================
+\contentsframe[{\narration{ここからは、[*環境設定]です。
+  最初に一度だけ行えば大丈夫です。}
+  \narration[en]{Next is [*the setup|環境設定]. You only need to do it once.}}]
+
+\begin{frame}{入れ方：MATLAB がある人・ない人}
+  \narration{アプリの入れ方は三通りです。
+    MATLAB を持っている人は、[*ツールボックス]のファイルをダブルクリックするだけです。
+    MATLAB を持っていない人は、[*単独アプリ]のインストーラーを使います。無料の MATLAB Runtime も一緒に入ります。
+    中身も見たい人は、共有[*フォルダ]を自分の MATLAB Drive に写して使います。}
+  \narration[en]{There are three ways to install the app. If you have MATLAB, just double-click the [*toolbox|ツールボックス] file. If you do not have MATLAB, use the installer of the [*standalone application|単独アプリ]; it also installs the free MATLAB Runtime. If you want to see the contents, copy the shared [*folder|フォルダ] to your own MATLAB Drive.}
+  \begin{itemize}
+    \itemsep2mm
+    \item MATLAB を持っている：\positive{ツールボックス} \cmd{VoicedSlide-<版>.mltbx} をダブルクリック → \cmd{VoicedSlideApp}（更新・削除は \btn{アドオンの管理}）
+    \item MATLAB を持っていない：\positive{単独アプリ}（\cmd{VoicedSlideInstaller}。無料の MATLAB Runtime も入る）→ スタート メニューの VoicedSlide
+    \item 見本や中身も見たい：共有\positive{フォルダ} \cmd{voicedslide} を自分の MATLAB Drive に写す
+  \end{itemize}
+  \begin{vex}{ツールボックスと単独アプリは、配る人が用意する共有フォルダに}
+    Poppler・ffmpeg などのツールは、どの形でも必要です（次のページから）。単独アプリでは、下の Toolbox の確認は要りません
+  \end{vex}
+  \refline{共有フォルダの場所は、配る人に聞いてください　詳しくは MANUAL.md の 3.2 節}
+\end{frame}
+
+\begin{frame}{大学・会社のライセンス}
+  \narration{このアプリで使う MATLAB の Toolbox と、Adobe の Photoshop・Premiere Pro は、大学や会社の[*包括ライセンス]で使えることがあります。
+    所属先の情報部門か、ライセンスの管理者に確かめてください。
+    卒業や退職で所属先のアカウントがなくなると使えなくなるので、注意してください。
+    [*Poppler]、ffmpeg、Ollama は無料です。}
+  \narration[en]{The MATLAB toolboxes and Adobe Photoshop and Premiere Pro used by this app may be available through a [*site license|包括ライセンス] at your university or company. Check with your IT department or license administrator. Note that you usually lose access when your account there expires, for example after graduation or retirement. [*Poppler], ffmpeg and Ollama are free.}
+  \small
+  {\footnotesize
+  \begin{tabular}{@{}p{.24\textwidth}p{.7\textwidth}@{}}
+    \hline
+    ソフト & 確かめること \\ \hline
+    MATLAB と Toolbox & 所属先に MATLAB の\textbf{包括ライセンス}（Campus-Wide ライセンスなど）があるか．あれば，必要な Toolbox もふつうはすべて含まれる \\[1mm]
+    Adobe Photoshop\newline Adobe Premiere Pro & 所属先に Creative Cloud の包括ライセンスがあるか．どちらも任意（Poppler と ffmpeg で代わりになる） \\
+    \hline
+  \end{tabular}}
+  \vskip2mm
+  \begin{itemize}\footnotesize
+    \item 尋ねる先は，所属先の情報部門かライセンスの管理者
+    \item 卒業・退職などで所属先のアカウントがなくなると，ふつうは使えなくなる
+    \item Poppler・ffmpeg・Ollama は無料（ライセンスは不要）
+  \end{itemize}
+  \refline{詳しくは MANUAL.md の 3 章「大学・会社のライセンス」}
+\end{frame}
+
+\begin{frame}{環境設定（1）MATLAB と Toolbox}
+  \narration{まず、MATLAB のコマンド ウィンドウで [*ver] を実行し、[*Toolbox] がそろっているか確認します。
+    足りないものは、[*アドオンの入手]から追加します。
+    最後に、[*voicedslide] フォルダを、現在のフォルダーで開いておきます。}
+  \narration[en]{First, run [*ver] in the MATLAB Command Window and check that the [*toolboxes|Toolbox] are installed. Add any missing ones from [*Get Add-Ons|アドオンの入手]. Finally, open the [*voicedslide] folder as the current folder.}
+  \begin{enumerate}
+    \itemsep3mm
+    \item MATLAB のコマンド ウィンドウで \cmd{ver} を実行
+    \item 一覧に次の Toolbox があるか確認
+      \begin{itemize}\small
+        \item Audio Toolbox，Signal Processing Toolbox
+        \item Image Processing Toolbox，Text Analytics Toolbox
+        \item Computer Vision Toolbox（推奨）
+      \end{itemize}
+    \item 足りないものは \btn{ホーム} → \btn{アドオン} → \btn{アドオンの入手} で追加
+    \item \cmd{voicedslide} フォルダを \btn{現在のフォルダー} で開く
+  \end{enumerate}
+  \refline{詳しくは MANUAL.md の 3.1〜3.2 節}
+\end{frame}
+
+\begin{frame}{環境設定（2）PDF を画像にするツール}
+  \narration{次に、PDF を画像にするツールを用意します。
+    [*Adobe Photoshop]か[*Poppler]の、どちらか一つが必要です。
+    Photoshop はインストールされていれば設定は要りません。
+    Poppler は、ターミナルで [*winget] のコマンドを実行して入れます。
+    PDF の文字を読むのにも使うので、Photoshop を使う場合も入れておくことをお勧めします。}
+  \narration[en]{Next, prepare a tool to convert PDFs to images. You need either [*Adobe Photoshop] or [*Poppler]. Photoshop needs no setup if it is installed. Install Poppler by running a [*winget] command in the terminal. Poppler is also used to read the text in PDFs, so we recommend installing it even if you use Photoshop.}
+  \small
+  \alert{どちらか必須}．両方あれば \btn{設定} → PDF の画像化 で選択
+  \vskip3mm
+  \begin{tabular}{@{}lp{.62\textwidth}@{}}
+    \hline
+    ツール & 用意のしかた \\ \hline
+    Adobe Photoshop & インストール済みなら設定不要（アプリが起動して操作） \\
+    Poppler & \cmd{winget install oschwartz10612.Poppler} \\
+    \hline
+  \end{tabular}
+  \vskip3mm
+  \begin{itemize}\footnotesize
+    \item Poppler は PDF の文字読み（ポインタの位置探し）にも使うので\positive{推奨}
+    \item インストール後は MATLAB を再起動
+  \end{itemize}
+  \refline{詳しくは MANUAL.md の 3.3 節}
+\end{frame}
+
+\begin{frame}{環境設定（3）動画を出力するツール}
+  \narration{続いて、動画を出力するツールです。
+    [*Adobe Premiere Pro]か[*ffmpeg]の、どちらか一つが必要です。
+    Premiere Pro では、アプリが作る XML を読み込んで、動画を仕上げます。
+    ffmpeg があれば、アプリが MP4 を直接作ります。
+    両方あれば、設定でどちらを作るかを選べます。}
+  \narration[en]{Next is the tool to output videos. You need either [*Adobe Premiere Pro] or [*ffmpeg]. With Premiere Pro, you import the XML created by the app and finish the video. With ffmpeg, the app creates the MP4 directly. If you have both, you can choose which one to create in the settings.}
+  \small
+  \alert{どちらか必須}．両方あれば \btn{設定} →「すべて実行」で作るもの で選択
+  \vskip3mm
+  \begin{tabular}{@{}p{.26\textwidth}p{.32\textwidth}p{.34\textwidth}@{}}
+    \hline
+    ツール & 作り方 & 用意のしかた \\ \hline
+    Adobe Premiere Pro & XML を読み込んで仕上げる & Creative Cloud から \\
+    ffmpeg & アプリが MP4 を直接作る & \cmd{winget install Gyan.FFmpeg} \\
+    \hline
+  \end{tabular}
+  \vskip3mm
+  {\footnotesize カットや BGM を足すなら Premiere Pro，手早く配るなら ffmpeg}
+  \refline{詳しくは MANUAL.md の 3.4 節と 8 章}
+\end{frame}
+
+\begin{frame}{環境設定（4）音声と動作確認}
+  \narration{日本語の音声は、Windows に最初から入っています。
+    [*Microsoft Ichiro] が男性、[*Microsoft Haruka] と Ayumi が女性の声です。
+    最後に、アプリの[*ヘルプ / 使える機能]ボタンで、この PC で使える機能を確かめます。
+    必須の項目に、すべてチェックが付いていれば準備完了です。}
+  \narration[en]{Japanese voices come preinstalled with Windows. [*Microsoft Ichiro] is a male voice, and [*Microsoft Haruka] and Ayumi are female voices. Finally, use the app's [*Help button|ヘルプ / 使える機能] to check which features are available on this PC. You are ready when all the required items are checked.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{block}{日本語音声}
+        \begin{tabular}{@{}ll@{}}
+          Microsoft Ichiro & 男性 \\
+          Microsoft Haruka & 女性 \\
+          Microsoft Ayumi  & 女性 \\
+        \end{tabular}
+      \end{block}
+      \vskip1mm
+      {\footnotesize アプリの \btn{ヘルプ / 使える機能}（右）で，必須がすべて ✓，どちらか必須が区分ごとに 1 つ以上 ✓ なら準備完了}
+      \vskip2mm
+      \begin{vnote}{日本語音声が無いとき}
+        \scriptsize \btn{設定} → \btn{時刻と言語} → \btn{言語と地域} で日本語を追加し，「音声合成」に✓
+      \end{vnote}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \centering\appshot[.92\linewidth]{shot-help.png}
+    \end{column}
+  \end{columns}
+  \refline{詳しくは MANUAL.md の 3.5 節}
+\end{frame}
+
+%=============================================================
+\section{基本の使い方}
+%=============================================================
+\contentsframe[{\narration{ここからは、[*基本の使い方]です。}
+  \narration[en]{Next is [*basic usage|基本の使い方].}}]
+
+\begin{frame}{起動と画面}
+  \narration{アプリは、VoicedSlideApp と入力して起動します。
+    画面の上には、スライド・セリフ・出力先の[*ファイル]のカードと、作業の段階を示す[*工程バー]があります。
+    左には[*スライド一覧]、右には[*タブ]、下には[*実行ボタンとログ]があります。}
+  \narration[en]{Start the app by typing VoicedSlideApp. At the top are the [*file cards|ファイル] for the slides, the script, and the output folder, and the [*step bar|工程バー] that shows the stages of the work. The [*slide list|スライド一覧] is on the left, the [*tabs|タブ] on the right, and the [*run buttons and log|実行ボタンとログ] at the bottom.}
+  \small
+  起動：\cmd{VoicedSlideApp}
+  \vskip1mm
+  \centering
+  \begin{tikzpicture}[font=\scriptsize\bfseries]
+    \node[inner sep=0,anchor=south west] (img) {\screenshot[.72\textwidth]{app-main.png}};
+    \begin{scope}[x={(img.south east)},y={(img.north west)}]
+      \foreach \x/\y/\n in {0.47/0.93/1, 0.44/0.85/2, 0.12/0.55/3, 0.62/0.55/4, 0.07/0.10/5}
+        \node[circle,fill=msipwarm,text=white,inner sep=1.2pt] at (\x,\y) {\n};
+    \end{scope}
+  \end{tikzpicture}
+  \vskip1mm
+  {\scriptsize
+  \textcolor{msipwarm}{1} ファイル（スライド・セリフ・出力先）　\textcolor{msipwarm}{2} 工程バーと「次は」　\textcolor{msipwarm}{3} スライド一覧\\
+  \textcolor{msipwarm}{4} タブ（スライド・セリフを作る・講義の録音から・設定・読み替え辞書）　\textcolor{msipwarm}{5} 実行ボタンとログ}
+\end{frame}
+
+\begin{frame}{基本の流れ}
+  \narration{基本の流れは、画面の上の工程バーの五つの段階です。
+    [*PDF|PDF…] でスライドを選び、[*画像化]を押します。
+    セリフを書いたら [*試聴] で確かめ、セリフのカードの[*保存]で保存します。
+    [*音声生成]で音声を作り、[*ポインタ確認]で指す位置を確かめます。
+    最後に[*すべて実行]を押せば、動画と XML ができあがります。
+    工程バーの右には、[*次にすること]が出るので、迷ったら見てください。}
+  \narration[en]{The basic workflow follows the five stages of the step bar at the top of the window. Choose the slides with the [*PDF button|PDF…], then [*convert them to images|画像化]. After writing the script, check it with [*Preview|試聴] and save it with [*Save|保存] on the script card. [*Generate the audio|音声生成], and check the pointer positions with [*Check Pointer|ポインタ確認]. Finally, press [*Run All|すべて実行] to create the video and the XML. The right end of the step bar shows [*what to do next|次にすること], so look there if you are unsure.}
+  \centering
+  \appshot[.96\textwidth]{shot-steps.png}
+  \vskip2mm
+  \begin{columns}[c]
+    \begin{column}{.7\textwidth}
+      \scriptsize
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}cl@{}}
+        \hline
+        段階 & すること \\ \hline
+        ① & \sbtn{PDF…} でスライドを選び \sbtn{① 画像化} \\
+        ② & セリフを書いて \sbtn{▶ 試聴} → セリフのカードの \sbtn{保存} \\
+        ③ & \sbtn{③ 音声生成} で音声を作る \\
+        ④ & \sbtn{ポインタ確認} で指す位置を確かめる \\
+        ⑤ & \sbtn{▶ すべて実行} で動画と XML \\
+        \hline
+      \end{tabular}
+      \vskip2mm
+      段階を押すと，やり方の説明が出る．右の \positive{次にすること} が案内役\\
+      出力先は PDF と同じ場所の \cmd{（PDF名）\_out} フォルダ
+    \end{column}
+    \begin{column}{.26\textwidth}
+      \centering
+      {\scriptsize 画面の左下のボタン}\\[1mm]
+      \appshot[.8\linewidth]{shot-buttons.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{セリフの書き方（手動）}
+  \narration{セリフは、このような[*セリフのファイル]に書きます。
+    [*\# slide|\# slide 番号] 番号で区切り、@rate や @padAfter で、話す速さや間を調整できます。
+    アプリの[*編集欄]で直接書くこともできます。
+    エディタで書きたいときは、PDF を開いてから[*名前を付けて]保存すると、全スライドの見出しが入ったひな形ができます。}
+  \narration[en]{Scripts are written in a [*script file|セリフのファイル] like this. Separate the slides with a [*slide-number heading|\# slide 番号], and adjust the speaking rate and pauses with @rate and @padAfter. You can also write directly in the app's [*editor|編集欄]. To write in a text editor, open the PDF and save the script with [*Save As|名前を付けて]; this creates a template with headings for all slides.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.52\textwidth}
+\begin{block}{セリフのファイル（.md）}
+\scriptsize
+\begin{verbatim}
+# slide 1
+本日は画像復元についてお話しします。
+
+# slide 2
+@padAfter 2
+まず[*ウェーブレット変換]を
+復習します。
+\end{verbatim}
+\end{block}
+    \end{column}
+    \begin{column}{.44\textwidth}
+      \begin{itemize}\footnotesize
+        \itemsep2mm
+        \item \cmd{\# slide 番号} で区切り
+        \item \cmd{@rate}・\cmd{@padAfter} で話速・間
+        \item 改行は自由
+        \item 空のスライドは無音で表示
+        \item アプリの編集欄でも書ける
+        \item ひな形：PDF を開いて，セリフのカードの \btn{名前を付けて…} → 全スライドの \cmd{\# slide 番号} 入り．エディタで書いて \btn{読込…}
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \refline{例：samples/sample\_script.md}
+\end{frame}
+
+\begin{frame}{セリフの自動生成}
+  \narration{セリフは自動で作ることもできます。
+    [*手動]では自分で書きます。
+    [*半自動]は、スライドの文字から下書きを作ります。
+    [*全自動]では、LLM がナレーションを書きます。
+    ChatGPT などの[*外部の生成 AI]に頼むときは、依頼文を書き出して貼り付け、返事をコピーして取り込みます。
+    ただし、[*自動生成の文章には誤りが混ざる]ので、必ず内容を確認してから動画にしてください。}
+  \narration[en]{Scripts can also be created automatically. In [*manual mode|手動], you write them yourself. [*Semi-automatic mode|半自動] drafts them from the text on the slides. In [*automatic mode|全自動], an LLM writes the narration. To use an [*external generative AI|外部の生成 AI] such as ChatGPT, export a request, paste it in, then copy the reply and import it. However, [*automatically generated text contains errors|自動生成の文章には誤りが混ざる], so always check the content before making the video.}
+  \small
+  \begin{columns}[c]
+    \begin{column}{.36\textwidth}
+      \btn{セリフを作る} タブの「下書きを作る」で方法・言語・対象を選び \btn{セリフを作成}
+    \end{column}
+    \begin{column}{.6\textwidth}
+      \appshot{shot-gen-method.png}
+    \end{column}
+  \end{columns}
+  \vskip2mm
+  {\footnotesize
+  \begin{tabular}{@{}lp{.44\textwidth}p{.29\textwidth}@{}}
+    \hline
+    方法 & 作り方 & 準備 \\ \hline
+    手動 & 自分で書く & なし \\
+    半自動 & スライドの文字からテンプレートで下書き & Poppler \\
+    全自動 & LLM がナレーションを作成 & LLMs with MATLAB＋OpenAI か Ollama \\
+    外部の生成 AI & 同じタブの \sbtn{依頼文を書き出す…} → ChatGPT などへ → \sbtn{返事を取り込む} & なし \\
+    \hline
+  \end{tabular}}
+  \vskip2mm
+  {\small\alert{必ず確認}：自動生成の文章には誤りが混ざる．内容を読んで直してから動画に}
+\end{frame}
+
+\begin{frame}{過去の講義を参考にする}
+  \narration{過去の講義のセリフや書き起こしを、[*参考セリフ]として指定できます。
+    全自動では、スライドごとに関係する部分を選んで LLM に渡すので、いつもの説明の仕方に近いセリフになります。
+    Zoom のクラウド録画の文字起こしは、[*VTT]ファイルをそのまま使えます。
+    録画しかない場合は、アプリの[*文字起こし]で、PC の中で文字に起こせます。}
+  \narration[en]{You can specify scripts or transcripts from past lectures as [*reference scripts|参考セリフ]. In automatic mode, the parts related to each slide are passed to the LLM, so the narration comes closer to your usual way of explaining. Transcripts of Zoom cloud recordings can be used directly as [*VTT] files. If you only have the recording, you can [*transcribe|文字起こし] it on your PC with the app's Transcribe button.}
+  \small
+  \begin{columns}[c]
+    \begin{column}{.36\textwidth}
+      \btn{セリフを作る} タブ → \mbox{参考セリフ} → \btn{ファイル…} か \btn{フォルダ…}
+    \end{column}
+    \begin{column}{.6\textwidth}
+      \appshot{shot-gen-ref.png}
+    \end{column}
+  \end{columns}
+  \vskip2mm
+  {\footnotesize
+  \begin{tabular}{@{}lp{.62\textwidth}@{}}
+    \hline
+    使えるもの & 例 \\ \hline
+    セリフ & 前年度の \cmd{.md} / \cmd{.csv}，\cmd{\textbackslash narration} を埋め込んだ PDF \\
+    書き起こし & Zoom の文字起こし \cmd{.vtt}，字幕 \cmd{.srt}，テキスト \cmd{.txt} \\
+    録画だけ & \sbtn{講義の録音から} タブの \sbtn{文字起こし (Whisper)}（PC の中で） \\
+    \hline
+  \end{tabular}}
+  \vskip1mm
+  \begin{itemize}\footnotesize
+    \item \btn{表示中のスライドの参考を見る}：手で書くときの参考にも．話者名・時刻・「えー」などは自動で除く
+  \end{itemize}
+  \vskip1mm
+  {\footnotesize\alert{注意}：学生の発言や氏名は消してから．OpenAI はクラウドに送るので，Ollama（ローカル）が安心}
+\end{frame}
+
+\begin{frame}{過去の講義の録音から作る}
+  \narration{過去の講義の録音があれば、新しいスライドに合わせて、その内容を生かせます。
+    [*講義の録音から]のタブで、まず録音のフォルダを選びます。
+    文字起こしがなければ、[*文字起こし]で、PC の中で書き起こします。
+    おすすめは[*講義の内容から書き直す]です。
+    スライドごとに講師が話した内容を集めて、筋の通ったセリフにし、音声合成で読みます。
+    講師本人の声のまま使いたいときは、[*録音から整理]で、録音を切り貼りします。
+    どちらも、できたセリフや区間の表は、必ず確認してください。}
+  \narration[en]{If you have recordings of past lectures, you can reuse their content for new slides. On the [*From Lecture Recordings|講義の録音から] tab, first choose the folder of recordings. If there is no transcript, transcribe it on your PC with the [*Transcribe|文字起こし] button. We recommend [*Rewrite from Lecture Content|講義の内容から書き直す]. It collects what the lecturer said for each slide, turns it into a coherent script, and reads it with speech synthesis. To keep the lecturer's own voice, use [*Organize from Recordings|録音から整理] to cut and paste the recordings. In either case, always check the resulting script or segment table.}
+  \centering\appshot[.68\textwidth]{shot-rec.png}
+  \vskip1.5mm
+  \raggedright\scriptsize
+  \renewcommand{\arraystretch}{1.1}
+  \begin{tabular}{@{}lp{.78\textwidth}@{}}
+    \hline
+    1. 録音を選ぶ & \sbtn{講義の録音から} タブ → \sbtn{フォルダ…}（録音・文字起こし・録画を同じフォルダに） \\
+    2. 文字起こし & なければ \sbtn{文字起こし (Whisper)}（PC の中で） \\
+    3. セリフにする & \sbtn{講義の内容から書き直す}（\positive{おすすめ}）：話した内容を筋の通ったセリフに → 音声合成で読む \\
+     & \sbtn{録音から整理}：本人の声を切り貼り → 区間の表（CSV）を直して \sbtn{区間の表を読み込む…} \\
+    \hline
+  \end{tabular}
+  \vskip1.5mm
+  {\footnotesize\alert{必ず確認}：関係の薄い説明が入ることがある．学生の発言は消す．録音も文字起こしも PC の外に出さない}
+  \refline{録音は .m4a・.mp4・.wav・.mp3，文字起こしは Zoom の .vtt・.srt・Whisper の .json．設定の「音声の元」，区間の表の列は MANUAL.md の 6 章・10.6 節}
+\end{frame}
+
+\begin{frame}{自分の声で吹き込む}
+  \narration{自分の声で、スライドごとに吹き込むこともできます。
+    設定の[*音声の元]を、自分の声で吹き込む、にします。
+    録る前に、[*マイクのテスト]で、部屋の雑音とマイクを確かめましょう。
+    結果は、二重丸、丸、バツで示されます。
+    声が小さいときは、窓の上の[*入力の音量]で、マイクの音量を上げられます。
+    スライドごとに[*録音]を押して読み、録音終了を押します。
+    録音中にスライドをクリックすると、その時刻に、ポインタがその位置を指します。}
+  \narration[en]{You can also record your own voice for each slide. Set the [*voice source|音声の元] in the settings to Record Your Own Voice. Before recording, check the room noise and the microphone with the [*microphone test|マイクのテスト]. The results are shown as double circle, circle, or cross. If your voice is too quiet, raise the microphone level with the [*input volume|入力の音量] slider at the top of the window. For each slide, press [*Record|録音], read the script, and press Stop Recording. If you click the slide while recording, the pointer points to that position at that moment.}
+  \small
+  \begin{enumerate}\footnotesize
+    \itemsep1mm
+    \item \btn{設定} → \uilab{音声の元} を「自分の声で吹き込む」
+    \item \btn{マイクのテスト}：部屋の雑音・声の大きさ・音割れ・こもりを ◎ / ○ / × で\\
+      声が小さければ，窓の上の\positive{入力の音量}で上げる（OS の設定も変わる）
+    \item スライドごとに \btn{● 録音} → 読む → \btn{■ 録音終了}
+    \item 録音中にスライドをクリック → その時刻に\positive{ポインタ}がその位置を指す
+  \end{enumerate}
+  \vskip2mm
+  \centering\appshot[.92\textwidth]{shot-rec-buttons.png}
+  \vskip2mm
+  \begin{itemize}\scriptsize
+    \item 前後の無音を切り，音量をそろえる．吹き込んでいないスライドは音声合成か無音
+    \item 静かな部屋で，マイクに近づいて．Bluetooth のヘッドセットは声がこもりやすい
+  \end{itemize}
+  \refline{詳しくは MANUAL.md の 6 章「自分の声で吹き込む」}
+\end{frame}
+
+\begin{frame}{講師の声に似せる（上級者向け）}
+  \narration{上級者向けに、[*講師の声に似せる]音声合成も使えます。
+    講師の声で学習したモデルを使うと、セリフを講師に近い声で読めます。
+    学習用の声は、[*学習用の声を録る]で、セリフを一文ずつ読み上げて集めます。
+    まず五十の文を録れば、四分ほどで、学習に使えます。
+    学習には、NVIDIA の GPU のある PC が必要です。
+    学習したモデルは、本人の声そのものなので、[*公開・共有しない]でください。}
+  \narration[en]{For advanced users, speech synthesis that [*resembles the lecturer's voice|講師の声に似せる] is also available. With a model trained on the lecturer's voice, the script is read in a voice close to the lecturer's. Collect the training voice with [*Record Training Voice|学習用の声を録る], reading the script aloud one sentence at a time. The first fifty sentences, about four minutes, are enough for training. Training needs a PC with an NVIDIA GPU. The trained model is the person's own voice, so [*do not publish or share it|公開・共有しない].}
+  \footnotesize
+  \begin{enumerate}
+    \itemsep.5mm
+    \item \btn{学習用の声を録る…}：セリフを 1 文ずつ「」で表示．読み終えて黙ると止まり，確かめて保存
+    \item まず 50 文（約 4 分）で学習に使える．続けて録ると良くなる
+    \item 別の PC で学習するときは \btn{書き出す (暗号化)…} で合言葉を付けて USB メモリへ
+    \item 学習（NVIDIA の GPU）→ \btn{設定} → 音声合成エンジンで選ぶ
+  \end{enumerate}
+  \vskip1mm
+  {\scriptsize
+  \begin{tabular}{@{}lp{.7\textwidth}@{}}
+    \hline
+    方法 & 特徴 \\ \hline
+    Style-Bert-VITS2 & 講師の声で学習．日本語の読みとアクセントが自然 \\
+    GPT-SoVITS & 講義の録音の短い見本（4〜9 秒）から似せる \\
+    \hline
+  \end{tabular}}
+  \vskip2mm
+  \begin{vnote}{公開・共有しない}
+    \scriptsize 学習したモデルと学習用の声は本人の声そのもの．クラウドや共有フォルダに置かない．本人の声だけを本人の同意で使い，動画には合成音声と明示する
+  \end{vnote}
+  \refline{詳しくは MANUAL.md の 6 章（講師の声で学習した日本語向けの音声・学習用の声を録る）}
+\end{frame}
+
+\begin{frame}{Ollama を入れる（ローカルの LLM）}
+  \narration{全自動の生成を、PC の中だけで行いたいときは、[*Ollama]を入れます。
+    ターミナルで [*winget] のコマンドを実行してインストールし、[*ollama pull] でモデルをダウンロードします。
+    MATLAB には、[*LLMs with MATLAB]のアドオンを入れます。
+    最後に、アプリの設定で LLM を Ollama にし、モデル名を入力します。}
+  \narration[en]{To run automatic generation entirely on your PC, install [*Ollama]. Install it by running a [*winget] command in the terminal, and download a model with [*ollama pull]. In MATLAB, install the [*LLMs with MATLAB] add-on. Finally, in the app settings, set the LLM to Ollama and enter the model name.}
+  \small
+  \begin{enumerate}
+    \itemsep2mm
+    \item インストール（ターミナル）：\cmd{winget install Ollama.Ollama}
+    \item モデルを入れる：\cmd{ollama pull gemma3:4b}\quad（確認は \cmd{ollama list}）
+    \item MATLAB：\btn{アドオンの入手} で「LLMs with MATLAB」
+    \item アプリ：\btn{設定} → LLM を \uilab{Ollama}，モデル名 \cmd{gemma3:4b}
+  \end{enumerate}
+  \vskip1mm
+  \begin{columns}[c]
+    \begin{column}{.5\textwidth}
+      {\footnotesize
+      \begin{itemize}
+        \item スライドの文字も参考セリフも PC の外に出ない
+        \item gemma3:4b は約 3 GB．小さいモデルは誤りも多いので必ず確認
+      \end{itemize}}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \appshot{shot-set-llm.png}
+    \end{column}
+  \end{columns}
+  \refline{ほかの入れ方（公式スクリプト・手動）は MANUAL.md の 3.6 節}
+\end{frame}
+
+\begin{frame}{音声と読み替え辞書}
+  \narration{[*音声の選び方]です。
+    設定の音声合成エンジンで、Windows 新音声を選ぶと、[*Ichiro（男性）]の声が使えます。
+    読み間違える語は、[*読み替え辞書]に登録します。
+    辞書は読み上げだけに使われ、字幕には元の表記が出ます。}
+  \narration[en]{Here is [*how to choose a voice|音声の選び方]. In the settings, select the new Windows voices as the speech engine to use the [*male voice Ichiro|Ichiro（男性）]. Register misread words in the [*reading dictionary|読み替え辞書]. The dictionary is used only for reading aloud; the subtitles show the original text.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{block}{音声の選び方}
+        \footnotesize
+        \btn{設定} → 音声合成エンジン\\[1mm]
+        \appshot{shot-set-voice.png}
+        \begin{itemize}
+          \item Windows 標準：Haruka（女性）
+          \item Windows 新音声：\positive{Ichiro（男性）}，Haruka・Ayumi
+          \item 話速・前後の無音も \btn{設定} で（スライドごとにも指定）
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \begin{block}{読み替え辞書}
+        \footnotesize
+        \btn{読み替え辞書} タブで表記と読みを登録\\[1mm]
+        \appshot{shot-dict.png}\\[1mm]
+        読み上げだけに適用．字幕は元の表記
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{日本語と英語}
+  \narration{セリフは、日本語と英語の両方を書けます。
+    設定で、[*音声の言語]と[*字幕の言語]を別々に選べます。
+    例えば、日本語で話して、日本語と英語の字幕を付けることもできます。
+    英語のセリフは、ファイルの @en の行から下に書きます。
+    LLM で[*翻訳の下書き]を作ることもできますが、必ず内容を確認してください。
+    アプリの[*画面の言語]も、右上の欄で日本語と英語から選べます。選んだら、開き直すを押します。}
+  \narration[en]{Scripts can be written in both Japanese and English. In the settings, you can choose the [*audio language|音声の言語] and the [*subtitle language|字幕の言語] separately. For example, you can speak in Japanese and add both Japanese and English subtitles. Write the English script below the @en line in the file. You can also [*draft translations|翻訳の下書き] with an LLM, but always check the content. The [*display language|画面の言語] of the app can also be switched between Japanese and English in the box at the top right. After choosing, press Reopen.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{block}{言語の設定（設定タブ）}
+        \footnotesize
+        \appshot{shot-set-lang.png}\\[1mm]
+        音声の言語と字幕の言語を別々に選ぶ（字幕は 日本語 / English / 両方 / なし）
+      \end{block}
+      \begin{itemize}\footnotesize
+        \item 英語の声：David・Mark（男性），Zira（女性）
+        \item \positive{翻訳の下書き}：LLM で作って直す
+        \item \positive{画面の言語}：右上の欄で English を選び \btn{開き直す}
+      \end{itemize}
+    \end{column}
+    \begin{column}{.46\textwidth}
+\begin{block}{英語のセリフ（.md）}
+\scriptsize
+\begin{verbatim}
+# slide 2
+まず[*劣化モデル]を確認します。
+@en
+First, we review the
+[*model|劣化モデル].
+\end{verbatim}
+\end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{PowerPoint のノートから作る}
+  \narration{PowerPoint でスライドを作っている場合は、各スライドの[*ノート]にセリフを書けます。
+    PDF のボタンで pptx を選ぶと、ノートを読み込み、PowerPoint で PDF に書き出します。
+    ノートに @click だけの行を書くと、クリックで現れるアニメーションの段階ごとに、ページとセリフを分けます。
+    セリフを直すときは、PowerPoint でノートを直して保存し、再読込を押します。}
+  \narration[en]{If you make your slides in PowerPoint, you can write the script in the [*notes|ノート] of each slide. When you choose the pptx file with the PDF button, the app reads the notes and exports the slides to PDF with PowerPoint. If you write a line with only @click in the notes, the page and the script are split at each click step of the animation. To change the script, edit the notes in PowerPoint, save the file, and press Reload.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.46\textwidth}
+\begin{block}{ノートの例}
+\scriptsize
+\begin{verbatim}
+そのまま割り戻すと、
+雑音が大きく増えてしまいます。
+@click
+そこで[*ペナルティ]を加えて、
+安定に推定します。
+\end{verbatim}
+\end{block}
+      {\footnotesize
+      \begin{itemize}
+        \item \btn{PDF…} で \cmd{.pptx} → PDF に書き出し
+        \item \cmd{[*語]}・\cmd{@rate}・\cmd{@en} も使える
+        \item 直すのは PowerPoint で → \btn{再読込 (\TeX{} / pptx)}
+      \end{itemize}}
+    \end{column}
+    \begin{column}{.5\textwidth}
+      \centering
+      {\scriptsize クリック前}\\
+      \appshot[.8\linewidth]{pptx-step0.png}\\[1mm]
+      {\scriptsize 1 回目のクリックの後}\\
+      \appshot[.8\linewidth]{pptx-step1.png}
+    \end{column}
+  \end{columns}
+  \refline{動き (フェードなど) は再現しない．非表示スライドは除く．例：samples/sample\_slides.pptx}
+\end{frame}
+
+%=============================================================
+\section{レーザーポインタ}
+%=============================================================
+\contentsframe[{\narration{ここからは、[*レーザーポインタ]の使い方です。}
+  \narration[en]{Next is how to use the [*laser pointer|レーザーポインタ].}}]
+
+\begin{frame}{ポインタの指定}
+  \narration{ポインタは、セリフの中に印を書いて指定します。
+    例えば、角かっこの中にウェーブレット変換と書くと、その語を読み上げる瞬間に、スライド上の同じ語を指します。
+    位置はまず[*PDF の文字]から探し、見つからなければ[*文字認識（OCR）]で探します。
+    図や数式は、画像をクリックして座標をコピーします。}
+  \narration[en]{To use the pointer, write markers in the script. For example, if you write wavelet transform inside square brackets, the pointer points to the same words on the slide at the moment they are read. The position is first searched for in the [*PDF text|PDF の文字], and then by [*character recognition, OCR,|文字認識（OCR）] if not found. For figures and formulas, click the image to copy the coordinates.}
+  \small
+  セリフの中に印を書く（半自動）
+  \vskip2mm
+  \footnotesize
+  \begin{tabular}{@{}ll@{}}
+    \hline
+    書き方 & 意味 \\ \hline
+    \cmd{[*ウェーブレット変換]} & 読み上げる瞬間に，スライド上の同じ語を指す \\
+    \cmd{[*これ|ウェーブレット変換]} & 「これ」と読み，スライド上の語を指す \\
+    \cmd{[*0.70,0.55]} & 座標（左上 0,0／右下 1,1）を指す \\
+    \cmd{[*-]} & ポインタを消す \\
+    \hline
+  \end{tabular}
+  \vskip4mm
+  \begin{itemize}
+    \item 位置は \positive{PDF の文字} → 見つからなければ \positive{文字認識（OCR）} で探す
+    \item 図や数式は，画像をクリックして座標をコピー
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{ポインタの確認}
+  \narration{[*ポインタ確認]のボタンを押すと、ポインタが指す位置が、画像の上に赤い円で表示されます。
+    ログには、どうやって見つけたかも表示されます。
+    [*画像をクリック]すると、その位置の座標がコピーされます。}
+  \narration[en]{When you press the [*Check Pointer|ポインタ確認] button, the positions the pointer will point to are shown as red circles on the image. The log also shows how each position was found. [*Clicking the image|画像をクリック] copies the coordinates of that position.}
+  \small
+  \begin{columns}[c]
+    \begin{column}{.58\textwidth}
+      \screenshot{app-pointer.png}
+    \end{column}
+    \begin{column}{.38\textwidth}
+      \begin{itemize}\footnotesize
+        \itemsep2mm
+        \item \btn{ポインタ確認} で指す位置を赤い円で表示
+        \item ログに見つけ方（pdf・ocr）を表示
+        \item 画像をクリック → \cmd{[*x,y]} をコピー
+        \item 印は余白のクリック・右クリック・Esc で消す
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{ポインタのモードと載せ方}
+  \narration{ポインタのモードは四つあります。
+    [*手動]では CSV ファイルで時刻と位置を指定し、[*半自動]ではセリフ中の印を使い、[*全自動]では印を自動で補います。
+    載せ方は、[*MP4]に描き込むか、[*Premiere]のトラックに画像として置くかを選べます。}
+  \narration[en]{There are four pointer modes. [*Manual mode|手動] specifies times and positions in a CSV file, [*semi-automatic mode|半自動] uses the markers in the script, and [*automatic mode|全自動] adds markers automatically. You can draw the pointer into the [*MP4], or place it as images on a [*Premiere] track.}
+  \small
+  \begin{columns}[T]
+    \begin{column}{.42\textwidth}
+      \begin{block}{モード}
+        \footnotesize
+        \begin{tabular}{@{}ll@{}}
+          なし & 表示しない \\
+          手動 & CSV で時刻と位置を指定 \\
+          半自動 & セリフ中の印 \\
+          全自動 & 印を自動で補う \\
+        \end{tabular}
+      \end{block}
+      \begin{block}{載せ方}
+        \footnotesize
+        \begin{tabular}{@{}ll@{}}
+          MP4 & 動画に描き込み \\
+          Premiere & V2 トラックに画像 \\
+          両方 & 上の両方 \\
+        \end{tabular}
+      \end{block}
+    \end{column}
+    \begin{column}{.55\textwidth}
+      \centering
+      {\footnotesize \btn{設定} タブの「レーザーポインタ」}\\[1mm]
+      \appshot{shot-set-pointer.png}\\[1mm]
+      {\scriptsize 載せ方は \btn{詳細な設定も表示する} で出る}
+    \end{column}
+  \end{columns}
+  \vskip2mm
+  \centering\uilab{タイミングは音声合成が報告する語の時刻に合わせる}
+\end{frame}
+
+\begin{frame}{ポインタの形と色}
+  \narration{ポインタの形は五つから選べます。
+    いま使っている光点のほかに、語を囲む[*輪]、蛍光ペンのような[*下線]、[*矢印]、まわりを暗くする[*スポットライト]があります。
+    色は、赤、橙、緑、青、黄から選べます。}
+  \narration[en]{You can choose from five pointer shapes. Besides the dot used here, there is a [*ring|輪] around the word, a highlighter-like [*underline|下線], an [*arrow|矢印], and a [*spotlight|スポットライト] that darkens the surroundings. The color can be red, orange, green, blue, or yellow.}
+  \centering
+  \includegraphics[width=\textwidth]{pointer-shapes.png}\\[1mm]
+  {\scriptsize 光点 ／ 輪 ／ 下線（蛍光ペン） ／ 矢印 ／ スポットライト}
+  \vskip3mm
+  \begin{itemize}\small
+    \item \btn{設定} → ポインタの形・ポインタの色
+    \item 色は\textcolor{s2vred}{赤}・\textcolor{msipwarm}{橙}・\textcolor{msipmain}{緑}・\textcolor{msipcool}{青}・\textcolor{s2vyellow}{黄}
+    \item MP4 にも Premiere 用の画像にも同じ形で描かれる
+  \end{itemize}
+\end{frame}
+
+%=============================================================
+\section{出力と仕上げ}
+%=============================================================
+\contentsframe[{\narration{最後に、[*出力と仕上げ]です。}
+  \narration[en]{Finally, [*output and finishing|出力と仕上げ].}}]
+
+\begin{frame}{出力ファイル}
+  \narration{出力先には、完成した動画の [*presentation.mp4]、Premiere 用の [*presentation.xml]、言語ごとの字幕の [*presentation_ja.srt|presentation_ja.srt] などができます。
+    MP4 には、字幕トラックも入ります。
+    [*すべて実行]で何を作るかは、設定で選べます。
+    合成音声で読んだスライドには、MP4 の右上に[*合成音声]の印が出ます。出したくなければ、設定で出さないにします。}
+  \narration[en]{The output folder contains the finished video [*presentation.mp4], [*presentation.xml] for Premiere, and subtitles for each language, such as presentation\_ja.srt. The MP4 also includes subtitle tracks. You can choose what [*Run All|すべて実行] creates in the settings. Slides read with synthesized speech show a [*synthetic voice|合成音声] badge at the top right of the MP4. To hide it, turn it off in the settings.}
+  \footnotesize
+  \begin{tabular}{@{}lp{.55\textwidth}@{}}
+    \hline
+    ファイル & 内容 \\ \hline
+    \cmd{presentation.mp4} & 完成した動画（音声・ポインタ・字幕トラック入り．ffmpeg） \\
+    \cmd{presentation.xml} & Premiere 用タイムライン（スライド・ポインタ・音声） \\
+    \cmd{presentation\_ja.srt} & 字幕（言語ごと．英語は \cmd{\_en.srt}） \\
+    \cmd{slides/}・\cmd{audio/}・\cmd{pointer/} & XML が参照する画像と音声（消さない） \\
+    \hline
+  \end{tabular}
+  \vskip4mm
+  {\small \btn{すべて実行} で作るもの：MP4 ／ Premiere 用 XML ／ 両方（\btn{設定} タブ）}
+  \vskip2mm
+  {\small MP4 の右上に「合成音声: Microsoft Ichiro」などの印（既定でいつも．\btn{設定} の「合成音声の印 (MP4)」で出さないにもできる）}
+\end{frame}
+
+\begin{frame}{Premiere Pro で仕上げる}
+  \narration{Premiere Pro で仕上げる手順です。
+    新規プロジェクトを作り、[*読み込み]で XML を選ぶと、シーケンスができます。
+    [*V1]にスライド、[*V2]にポインタ、[*A1]に音声が並んでいます。
+    字幕は、SRT ファイルを読み込んでタイムラインに置きます。
+    仕上げたら、[*書き出し]で H.264 を選んで動画にします。}
+  \narration[en]{Here are the steps to finish the video in Premiere Pro. Create a new project and [*import|読み込み] the XML to create a sequence. The slides are on [*V1], the pointer on [*V2], and the audio on [*A1]. For subtitles, import the SRT file and place it on the timeline. When you are done, [*export|書き出し] the video in H.264.}
+  \footnotesize
+  \begin{enumerate}
+    \itemsep1.5mm
+    \item \btn{新規プロジェクト} → \btn{ファイル} → \btn{読み込み}（Ctrl+I）で \cmd{presentation.xml}
+    \item シーケンス \cmd{presentation} を開く：\uilab{V1 スライド}\ \uilab{V2 ポインタ}\ \uilab{A1 音声}
+    \item 字幕：\cmd{presentation\_ja.srt} を読み込み，タイムラインの先頭へドラッグ
+    \item 仕上げ：クリップの端で間を調整，A2 に BGM，テキストツールで注記
+    \item \btn{書き出し}（Ctrl+M）：形式 H.264，字幕は焼き込みかサイドカー
+  \end{enumerate}
+  \vskip2mm
+  \begin{vnote}{メディアがオフラインになったら}
+    XML には作成した PC のパスが入る → 出力し直すか，右クリック → \btn{メディアをリンク}
+  \end{vnote}
+  \refline{詳しくは MANUAL.md の 8 章}
+\end{frame}
+
+\begin{frame}{困ったとき}
+  \narration{困ったときは、この表を参考にしてください。
+    [*ffmpeg の導入を確認]、[*読み替え辞書に登録]など、よくある症状と対処をまとめています。
+    ほかの症状は、マニュアルの[*11 章]を見てください。}
+  \narration[en]{When you run into trouble, refer to this table. It lists common symptoms and solutions, such as [*checking the ffmpeg installation|ffmpeg の導入を確認] or [*registering words in the reading dictionary|読み替え辞書に登録]. For other symptoms, see [*Chapter 11|11 章] of the manual.}
+  \footnotesize
+  \begin{tabular}{@{}p{.42\textwidth}p{.52\textwidth}@{}}
+    \hline
+    症状 & 対処 \\ \hline
+    pdftotext の実行に失敗 & Poppler の導入・パスを確認 \\
+    MP4 に音声が入らない & ffmpeg の導入を確認 \\
+    読み方がおかしい & 読み替え辞書に登録 \\
+    ポインタが見つからない & スライドと同じ表記に．図は座標指定 \\
+    男性の声にしたい & Windows 新音声で Ichiro を選ぶ \\
+    全自動でセリフが作れない & アドオン・API キー・Ollama を確認 \\
+    吹き込んだ声が小さい・こもる & マイクのテストで確かめる（近づく・有線のマイク） \\
+    文字起こしで同じ文が続く & whisper.cpp の VAD のモデルを入れる \\
+    \hline
+  \end{tabular}
+  \refline{ほかの症状は MANUAL.md の 11 章}
+\end{frame}
+
+\begin{frame}{合成音声の利用上の注意}
+  \narration{最後に、合成音声を使うときの注意です。
+    [*講義動画の一部として公開]するのは、一般に想定された使い方です。
+    ただし、公開の範囲は、学内の LMS や、動画サイトの[*限定公開]にとどめましょう。
+    だれでも見られる一般公開や商用利用は、規約を確認してからにしてください。
+    一方で、[*音声だけを取り出して配布]することや、[*声をまねる AI]の学習に使うこと、なりすましに使うことは避けてください。
+    利用規約は音声合成エンジンごとに違うので、動画を[*公開前に確認]してください。
+    詳しくは、マニュアルの 12 章にまとめています。}
+  \narration[en]{Finally, some notes on using synthesized speech. [*Publishing it as part of a lecture video|講義動画の一部として公開] is a generally intended use. However, limit publication to your university's LMS or [*unlisted|限定公開] videos on video-sharing sites. Check the terms of use before making a video available to everyone or using it commercially. Also, avoid [*distributing the audio alone|音声だけを取り出して配布], using it to train [*voice-cloning AI|声をまねる AI], or using it for impersonation. The terms of use differ for each speech engine, so [*check them before publishing|公開前に確認]. See Chapter 12 of the manual for details.}
+  \small
+  \begin{exampleblock}{一般に想定された使い方}
+    講義動画の一部として公開（学内 LMS・動画サイトの\textbf{限定公開}）\\
+    {\footnotesize 一般公開・商用利用 → 規約を確認してから（特に Windows の音声）}
+  \end{exampleblock}
+  \vskip2mm
+  \begin{vnote}{避けること}
+    \begin{itemize}\footnotesize
+      \item 音声だけを取り出して配布（WAV・音声素材・学習データ）
+      \item 合成音声を，声をまねる AI（声のクローン・音声モデル）の学習に使う
+      \item なりすまし・偽装．必要に応じて合成音声と明示
+      \item 誤情報や不正行為を助長する内容
+    \end{itemize}
+  \end{vnote}
+  \vskip2mm
+  {\footnotesize 規約は音声合成エンジンごとに異なる → \positive{公開前に確認}}
+  \refline{詳しくは MANUAL.md の 12 章．利用上の目安で，法的な助言ではない}
+\end{frame}
+
+\begin{frame}{まとめ}
+  \narration{まとめです。
+    VoicedSlide を使えば、PDF とセリフから[*ナレーション付き動画]を作れます。
+    セリフは手動、半自動、全自動から選べ、セリフ中の印で[*レーザーポインタ]を動かせます。
+    声は、音声合成のほかに、自分の吹き込みや、過去の講義の録音も使えます。
+    この動画の声は、Open JTalk の男性の声、M001 です。
+    ぜひ、講義動画づくりに役立ててください。}
+  \narration[en]{In summary, VoicedSlide lets you create [*narrated videos|ナレーション付き動画] from PDFs and scripts. Scripts can be written manually, semi-automatically, or automatically, and markers in the script move the [*laser pointer|レーザーポインタ]. Besides speech synthesis, you can also use your own recorded voice or recordings of past lectures. The voice in this video is synthesized speech, and its name is shown at the top right of the video. We hope it helps you create lecture videos.}
+  \begin{itemize}
+    \itemsep2.5mm
+    \item PDF とセリフから\positive{ナレーション付き動画}
+    \item セリフは手動・半自動・全自動
+    \item 声は音声合成・自分の吹き込み・過去の講義の録音
+    \item セリフ中の印で\positive{レーザーポインタ}
+    \item MP4 と Premiere 用 XML を出力
+  \end{itemize}
+  \vskip6mm
+  \begin{exampleblock}{このスライドも VoicedSlide で動画にしています}
+    \footnotesize セリフはこの \TeX{} の各フレームに \cmd{\textbackslash narration\{…\}} で記述（\cmd{docs/tutorial/voicedslide-tutorial.tex}）\\
+    音声は Open JTalk の HTS Voice「NIT ATR503 M001」（名古屋工業大学，CC BY 3.0）．動画の右上に「合成音声」と表示\\
+    開発には MATLAB Agentic Toolkit と Claude Code を利用しました
+  \end{exampleblock}
+\end{frame}
+
+\begin{frame}{付録：Windows 以外で使う}
+  \narration{付録として、Windows 以外で使う方法です。
+    [*macOS]や[*Linux]でも、いくつかの部品を置き換えれば動かせます。
+    この動画も、Linux で作っています。
+    日本語の音声は、設定の音声合成エンジンで[*Open JTalk]を選びます。男性の声の M001 と、女性の声の Mei があります。
+    英語の音声は[*Kokoro]です。どちらも PC の中で動きます。
+    PDF の画像化は Poppler を使います。
+    詳しくは、マニュアルの付録 A にまとめています。}
+  \narration[en]{As an appendix, here is how to use the app on systems other than Windows. It runs on [*macOS] or [*Linux] by replacing a few components. This video itself was made on Linux. For Japanese speech, choose [*Open JTalk] as the speech engine in the settings; it has the male voice M001 and the female voice Mei. For English speech, use [*Kokoro]. Both run on your PC. Use Poppler to convert PDFs to images. See Appendix A of the manual for details.}
+  \small
+  {\footnotesize
+  \begin{tabular}{@{}lp{.3\textwidth}p{.44\textwidth}@{}}
+    \hline
+    機能 & Windows & macOS・Linux \\ \hline
+    音声合成 & Haruka / Ichiro & Open JTalk（男性 M001・女性 Mei），Kokoro（英語），say（macOS），クラウド \\
+    PDF → 画像 & Adobe Photoshop / Poppler & Poppler だけ \\
+    動画 & Adobe Premiere Pro / ffmpeg & macOS は両方，Linux は ffmpeg \\
+    \hline
+  \end{tabular}}
+  \vskip3mm
+  \begin{itemize}\footnotesize
+    \item \btn{設定} → 音声合成エンジン「日本語の音声 (Open JTalk / pyopenjtalk)」→ Open JTalk の声（M001 / Mei）
+    \item 英語は「英語の音声 (Kokoro)」．macOS の say は「外部コマンド」
+    \item 声はどれも PC の中で作る．M001 と Mei は CC BY 3.0（動画の右上に表示）
+    \item ポインタの時刻は文字数の比で推定（Windows の音声より少しずれる）
+  \end{itemize}
+  \refline{この動画も Linux で作成（声は M001），macOS は未確認．入れ方は MANUAL.md の 6 章と付録 A}
+\end{frame}
+
+\end{document}
+

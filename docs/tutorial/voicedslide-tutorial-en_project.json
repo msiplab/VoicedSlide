@@ -1,0 +1,12 @@
+{
+  "converter": "pdftoppm",
+  "ttsEngine": "kokoro",
+  "pointerMode": "semi",
+  "subLangs": "en",
+  "subTrack": true,
+  "synthBadge": "all",
+  "dictFile": "voicedslide-tutorial-en_dict.csv",
+  "kokoroVoice": "af_heart",
+  "audioLang": "en",
+  "htmlTitle": "Introduction to VoicedSlide"
+}

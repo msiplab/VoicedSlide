@@ -1,0 +1,74 @@
+%%
+%% VoicedSlide のひな形 (beamer + セリフ)
+%%
+%% 使いかた
+%%   1. このファイルを自分のフォルダに写し、名前を変える (例: lecture.tex)
+%%   2. VoicedSlide のアプリで PDF の［選ぶ…］からこの tex を開くと、組版してセリフを読み込みます
+%%      (s2vnarration.sty の場所はアプリが教えるので、写した先でもそのまま組版できます)
+%%      このフォルダのままなら  latexmk voicedslide-template.tex  でも組版できます (latexmkrc が場所を教える)
+%%   3. ▶ すべて実行 → MP4 (と Premiere 用 XML・字幕)
+%%
+%% 書きかた
+%%   \narration{セリフ}            … このフレームのセリフ (日本語)。[*語] は読み上げる瞬間にスライド上のその語を指す
+%%   \narration[en]{English}       … 英語のセリフ (英語の声・字幕)
+%%   \narration<2>{セリフ}         … overlay の 2 枚目 (\pause や \item<2-> で分けたページ) のセリフ
+%%   \pointhere{名前}              … その位置を記録し、セリフの [*@名前] で指す (数式や図の中でも)
+%%   [*読み|語]  [*0.5,0.4]  [*-]  … 読みと探す語を分ける・位置を直接指す・ポインタを消す
+%%
+%% TeX は任意です。PDF (PowerPoint などで作ったもの) とセリフのテキスト (template_script.md) でも同じことができます。
+%%
+\documentclass[11pt,aspectratio=169]{beamer}   % 動画は 16:9。4:3 なら aspectratio を外す
+\usepackage{luatexja}                          % 日本語 (LuaLaTeX)
+\usepackage{s2vnarration}                      % セリフ (\narration) と位置 (\pointhere)
+\setbeamertemplate{navigation symbols}{}
+
+\title{講義の題}
+\subtitle{副題}
+\author{名前}
+\institute{所属}
+\date{\today}
+
+\begin{document}
+
+%-------------------------------------------------------------
+\begin{frame}
+  \narration{[*講義の題]について説明します。}
+  \narration[en]{This lecture is about [*the title|講義の題].}
+  \titlepage
+\end{frame}
+
+%-------------------------------------------------------------
+\begin{frame}{今日の内容}
+  \narration{今日は、まず[*背景]を説明し、つぎに[*方法]、最後に[*結果]を紹介します。}
+  \narration[en]{First the [*background|背景], then the [*method|方法], and finally the [*results|結果].}
+  \begin{enumerate}
+    \item 背景
+    \item 方法
+    \item 結果
+  \end{enumerate}
+\end{frame}
+
+%-------------------------------------------------------------
+\begin{frame}{方法}
+  \narration{観測は[*@model]この式で表します。}
+  \narration[en]{The observation is modeled by [*@model]this equation.}
+  \[ \mathbf{y} = \mathbf{H}\pointhere{model}\mathbf{x} + \mathbf{n} \]
+  \begin{itemize}
+    \item<1-> 雑音を含む観測
+    \item<2-> 正則化で安定に
+  \end{itemize}
+  \narration<2>{[*雑音]を含むので、[*正則化]で解を安定にします。}
+  \narration<2>[en]{Because of the [*noise|雑音], we stabilize the solution by [*regularization|正則化].}
+\end{frame}
+
+%-------------------------------------------------------------
+\begin{frame}{まとめ}
+  \narration{[*まとめ]です。ご清聴ありがとうございました。}
+  \narration[en]{That's the [*summary|まとめ]. Thank you for your attention.}
+  \begin{itemize}
+    \item まとめ 1
+    \item まとめ 2
+  \end{itemize}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,14 @@
+# latexmkrc --- VoicedSlide 初心者向けマニュアル (beamer)
+#   latexmk voicedslide-tutorial.tex  -> voicedslide-tutorial.pdf
+# 組版エンジンは LuaLaTeX (luatexja)．
+
+$pdf_mode      = 4;   # lualatex で直接 PDF
+$lualatex      = 'lualatex %O -interaction=nonstopmode -synctex=1 %S';
+$pdf_previewer = 'exit';
+$max_repeat    = 5;
+$clean_ext     = 'nav snm vrb run.xml s2v';
+
+# s2vnarration.sty (セリフを PDF に埋め込む) は共通の部品 SlideCore の latex/ にある (隣のフォルダか、同梱の SlideCore/)
+ensure_path('TEXINPUTS', '../../../SlideCore/latex//');
+ensure_path('TEXINPUTS', '../../SlideCore/latex//');
+ensure_path('TEXINPUTS', $ENV{'SLIDECORE_ROOT'} . '/latex//') if $ENV{'SLIDECORE_ROOT'};

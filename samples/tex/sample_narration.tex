@@ -1,0 +1,33 @@
+%% VoicedSlide: tex にセリフを書くサンプル (LuaLaTeX)
+%%   latexmk -lualatex sample_narration.tex   (s2vnarration.sty は SlideCore の latex/ にある。アプリの［組版］なら探さなくてよい)
+%%   できた PDF を VoicedSlide で開くと，セリフとポインタの位置が読み込まれる
+\documentclass[11pt]{beamer}
+\usepackage{luatexja}
+\usepackage{s2vnarration}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\begin{document}
+
+\begin{frame}{画像復元}
+  \narration{このスライドでは[*画像復元]の考え方を説明します。}
+  \narration[en]{This slide explains the idea of [*image restoration|画像復元].}
+  \begin{itemize}
+    \item<1-> 観測モデル
+    \item<2-> 逆問題
+  \end{itemize}
+  \[ \mathbf{v} = \mathbf{H}\pointhere{H}\mathbf{x} + \mathbf{w} \]
+  \narration<2>{次に、[*@H]この行列 H で劣化した画像から、元の画像を推定します。
+    これが\alert{逆問題}です。}
+  \narration<2>[en]{Next, we estimate the original image from the image degraded by [*@H]this matrix H.}
+\end{frame}
+
+\begin{frame}{まとめ}
+  \narration{最後に[*まとめ]です。50\% の雑音でも、正則化で復元できます。}
+  \begin{itemize}
+    \item 正則化 \pointhere{reg}
+  \end{itemize}
+  \narration{[*@reg]正則化が鍵です。}
+\end{frame}
+
+\end{document}

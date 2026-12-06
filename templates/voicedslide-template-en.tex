@@ -1,0 +1,68 @@
+%%
+%% VoicedSlide template, English (beamer + narration)
+%%
+%% How to use
+%%   1. Copy this file to your own folder and rename it (e.g. lecture.tex)
+%%   2. In the VoicedSlide app, open this tex with [PDF…]; the app typesets it and reads the narration
+%%      (the app tells LaTeX where s2vnarration.sty is, so it compiles wherever you copy it)
+%%      In this folder you can also run  latexmk voicedslide-template-en.tex  (latexmkrc gives the location)
+%%   3. Settings: Audio language = English, Subtitle language = English
+%%   4. Run all -> MP4 (plus the Premiere XML and subtitles)
+%%
+%% Syntax
+%%   \narration[en]{text}          … narration of this frame (English). [*word] points at that word when it is read
+%%   \narration<2>[en]{text}       … narration of overlay 2 (the page split by \pause or \item<2->)
+%%   \pointhere{name}              … records this position; [*@name] in the narration points at it (also in equations and figures)
+%%   [*reading|word]  [*0.5,0.4]  [*-]  … separate reading and search word / point at a position / hide the pointer
+%%
+%% TeX is optional. A PDF (made with PowerPoint etc.) plus a text narration file (template_script_en.md) does the same.
+%%
+\documentclass[11pt,aspectratio=169]{beamer}   % videos are 16:9; remove aspectratio for 4:3
+\usepackage{s2vnarration}                      % narration (\narration) and positions (\pointhere)
+\setbeamertemplate{navigation symbols}{}
+
+\title{Title of the lecture}
+\subtitle{Subtitle}
+\author{Your name}
+\institute{Affiliation}
+\date{\today}
+
+\begin{document}
+
+%-------------------------------------------------------------
+\begin{frame}
+  \narration[en]{This lecture is about the [*Title].}
+  \titlepage
+\end{frame}
+
+%-------------------------------------------------------------
+\begin{frame}{Outline}
+  \narration[en]{First I explain the [*Background], then the [*Method], and finally the [*Results].}
+  \begin{enumerate}
+    \item Background
+    \item Method
+    \item Results
+  \end{enumerate}
+\end{frame}
+
+%-------------------------------------------------------------
+\begin{frame}{Method}
+  \narration[en]{The observation is modeled by [*@model]this equation.}
+  \[ \mathbf{y} = \mathbf{H}\pointhere{model}\mathbf{x} + \mathbf{n} \]
+  \begin{itemize}
+    \item<1-> Observation with noise
+    \item<2-> Stabilized by regularization
+  \end{itemize}
+  \narration<2>[en]{Because of the [*noise], we stabilize the solution by [*regularization].}
+\end{frame}
+
+%-------------------------------------------------------------
+\begin{frame}{Summary}
+  \narration[en]{That's the [*Summary]. Thank you for your attention.}
+  \begin{itemize}
+    \item Point 1
+    \item Point 2
+  \end{itemize}
+\end{frame}
+
+\end{document}

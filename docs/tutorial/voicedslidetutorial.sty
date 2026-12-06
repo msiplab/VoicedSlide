@@ -1,0 +1,148 @@
+%%
+%% voicedslidetutorial.sty --- VoicedSlide 初心者向けマニュアル用 beamer スタイル
+%%
+%% 講義スライド用のスタイルをもとに，
+%% 講義固有の設定 (教科書の記法・動画・年度情報) を除いたもの．
+%% 組版エンジンは LuaLaTeX (luatexja)．
+%%
+%% 記述方針 (vieslides.sty と同じ)
+%%   ・右下のロゴに文章がかからないよう，各項目は短く体言止めで記述
+%%   ・ポジティブな強調は \positive{} (寒色系)，注意喚起は \alert{} / vnote (暖色系)
+%%   ・1 frame = 1 ページ．overlay (\pause など) は使わない (動画の 1 枚 = 1 ページにするため)
+%%
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{voicedslidetutorial}[2026/10/12 VoicedSlide tutorial style]
+
+%=============================================================
+% フォント (和文 BIZ UDGothic / 欧文 TeX Gyre Heros / 数式 New CM Math)
+%=============================================================
+\RequirePackage{luatexja}
+\RequirePackage{luatexja-fontspec}
+\setmainjfont{BIZ UDGothic}[
+  BoldFont           = BIZ UDGothic Bold,
+  ItalicFont         = BIZ UDGothic,
+  BoldItalicFont     = BIZ UDGothic Bold,
+  ItalicFeatures     = {FakeSlant=0.25},
+  BoldItalicFeatures = {FakeSlant=0.25}]
+\setsansjfont{BIZ UDGothic}[
+  BoldFont           = BIZ UDGothic Bold,
+  ItalicFont         = BIZ UDGothic,
+  BoldItalicFont     = BIZ UDGothic Bold,
+  ItalicFeatures     = {FakeSlant=0.25},
+  BoldItalicFeatures = {FakeSlant=0.25}]
+\setmainfont{texgyreheros}[
+  Extension = .otf, UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic]
+\setsansfont{texgyreheros}[
+  Extension = .otf, UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic]
+\setmonofont{texgyrecursor}[
+  Extension = .otf, UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic]
+\RequirePackage{amsmath}
+\usefonttheme{professionalfonts}
+\RequirePackage{unicode-math}
+\setmathfont{NewCMMath-Regular.otf}
+
+%=============================================================
+% パッケージ
+%=============================================================
+\RequirePackage{graphicx}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fit,shapes.geometric}
+\RequirePackage{xcolor}
+\graphicspath{{figures/}}
+
+%=============================================================
+% 和文設定
+%=============================================================
+\uselanguage{japanese}
+\languagepath{japanese}
+\deftranslation[to=japanese]{Example}{例}
+
+%=============================================================
+% 配色 (MSIP Lab ロゴの 3 色．緑がメイン)
+%=============================================================
+\definecolor{msiplabblue}{RGB}{46,117,182}
+\definecolor{msiplabgreen}{RGB}{0,136,85}
+\definecolor{msiplaborange}{RGB}{197,90,17}
+% ポインタの赤と黄 (vs.pointerColor。黄は白地で読めるよう少し濃くする)
+\definecolor{s2vred}{rgb}{1.00,0.12,0.08}
+\definecolor{s2vyellow}{rgb}{0.92,0.72,0.00}
+\colorlet{msipmain}{msiplabgreen}
+\colorlet{msipmainlight}{msiplabgreen!15}
+\colorlet{msipmaindark}{msiplabgreen!60!black}
+\colorlet{msipcool}{msiplabblue}
+\colorlet{msipcoollight}{msiplabblue!15}
+\colorlet{msipcooldark}{msiplabblue!60!black}
+\colorlet{msipwarm}{msiplaborange}
+\colorlet{msipwarmlight}{msiplaborange!15}
+\colorlet{msipwarmdark}{msiplaborange!60!black}
+
+%=============================================================
+% デザイン
+%=============================================================
+\mode<presentation>
+{
+  \usetheme{Warsaw}
+  \usecolortheme[named=msiplabgreen]{structure}
+  \usefonttheme{default}
+  \useoutertheme{infolines}
+  \setbeamertemplate{items}[ball]
+  \setbeamertemplate{blocks}[rounded][shadow=true]
+  \setbeamertemplate{navigation symbols}{}
+}
+\setbeamertemplate{title page}[default][colsep=-4bp,rounded=true,shadow=true,sep=5pt]
+\setbeamertemplate{section in toc shaded}[default][35]
+
+% 右下に MSIP Lab ロゴ (本文領域の外，footline の直上)
+\logo{}
+\setbeamertemplate{sidebar right}{}
+\addtobeamertemplate{footline}{%
+  \hbox to\paperwidth{\hfill\includegraphics[width=10mm]{logomsiplab.png}\hspace*{2mm}}%
+  \vskip 2pt%
+}{}
+
+%=============================================================
+% 強調・ブロック
+%=============================================================
+\newcommand{\positive}[1]{%
+  \relax\ifmmode{\color{msipcool}#1}\else{\color{msipcool}\bfseries #1}\fi}
+\setbeamercolor{alerted text}{fg=msipwarm}
+\setbeamercolor{block title alerted}{fg=white,bg=msipwarm}
+\setbeamercolor{block body alerted}{bg=msipwarmlight}
+\setbeamercolor{block title example}{fg=white,bg=msipcool}
+\setbeamercolor{block body example}{bg=msipcoollight}
+
+% 下端の補足行 (vieslides.sty の \refline と同じ)
+\newcommand{\refline}[1]{\vfill{\tiny\itshape\color{msipwarmdark}#1}}
+% 操作 (暖色) / 名前・ラベル (寒色) の枠
+\newcommand{\uiop}[1]{\fcolorbox{msipwarm}{msipwarmlight}{\scriptsize #1}}
+\newcommand{\uilab}[1]{\fcolorbox{msipcool}{msipcoollight}{\scriptsize\color{black}#1}}
+% 画面の写真 (無ければ枠だけ出す．スクリーンショットを撮る前の 1 回目の組版用)
+\newcommand{\screenshot}[2][\linewidth]{%
+  \IfFileExists{figures/#2}{\includegraphics[width=#1]{#2}}{%
+    \fbox{\parbox[c][.6\linewidth][c]{#1}{\centering\scriptsize (画面: #2)}}}}
+% リンクの QR コード (動画を見ている人がスマートフォンで開けるように。色は MSIP Lab の緑 #008855)
+\RequirePackage{qrcode}
+\newcommand{\linkqr}[2][17mm]{{\color{msiplabgreen}\qrcode[height=#1]{#2}}}
+% アプリの画面の一部 (figures/shot-*.png) を細い枠付きで置く
+\newcommand{\appshot}[2][\linewidth]{{\setlength{\fboxsep}{0pt}\fcolorbox{gray!50}{white}{\includegraphics[width=\dimexpr#1-2\fboxrule\relax]{#2}}}}
+% 画面上のボタン名・キー
+\newcommand{\btn}[1]{\fcolorbox{gray!60}{gray!10}{\footnotesize\color{black}\strut #1}}
+% 表の中の小さいボタン名 (行を高くしない)
+\newcommand{\sbtn}[1]{{\setlength{\fboxsep}{1.2pt}\fcolorbox{gray!60}{gray!10}{\scriptsize\color{black}#1}}}
+% コマンド・ファイル名
+\newcommand{\cmd}[1]{{\ttfamily\color{msipmaindark}#1}}
+
+\newenvironment{vex}[1]{\begin{exampleblock}{#1}}{\end{exampleblock}}
+\newenvironment{vnote}[1]{\begin{alertblock}{#1}}{\end{alertblock}}
+
+% セクション扉．省略可能な引数はフレームの中に置く (\contentsframe[\narration{…}] でセリフを付ける)
+\newcommand{\contentsframe}[1][]{%
+  \begin{frame}{内容}
+    #1%
+    \tableofcontents[currentsection]
+  \end{frame}}
+
+\endinput

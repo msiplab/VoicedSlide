@@ -1,0 +1,49 @@
+# 講義資料 (著作権と容量のため管理しない)
+*.pdf
+
+# 利用者ごとのファイル (PDF と同じ場所に作られる)
+/*_script.md
+/*_script.csv
+/*_pointer.csv
+/*_project.json
+/*_out/
+/out/
+
+# 初心者向けマニュアル (beamer) の中間ファイルと動画の出力
+docs/tutorial/*_out/
+docs/tutorial/*_project.json
+docs/tutorial/build.log
+docs/manual/build.log
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.vrb
+*.synctex.gz
+*.s2v
+
+# MATLAB
+*.asv
+*.mex*
+slprj/
+
+# OS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Python
+__pycache__/
+!docs/tutorial/voicedslide-tutorial_project.json
+!docs/tutorial/voicedslide-tutorial-en_project.json
+
+# 配布物 (tools/buildApp・buildToolbox。git には入れない)
+dist/
+
+# 開発の引継ぎ資料は研究室のアドオン SlideLab に置く
+CLAUDE.md
+CLAUDE.local.md

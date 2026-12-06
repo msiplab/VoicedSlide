@@ -1,0 +1,17 @@
+from,to,lang
+VoicedSlideApp,Voiced Slide App,en
+VoicedSlide,Voiced Slide,en
+voicedslide,voiced slide,en
+presentation.mp4,presentation dot M P 4,en
+presentation.xml,presentation dot X M L,en
+presentation_ja.srt,presentation underscore J A dot S R T,en
+presentation_en.srt,presentation underscore E N dot S R T,en
+# slide,hash slide,en
+@padAfter,at pad after,en
+@rate,at rate,en
+@en,at E N,en
+@click,at click,en
+whisper.cpp,whisper dot C P P,en
+.mltbx,dot M L T B X,en
+pptx,P P T X,en
+SlideCore,Slide Core,en

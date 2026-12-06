@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root { --fg: #f2f2f2; --muted: #a8adb3; --accent: #00a86b; --bar: #1b1d20; --bg: #000; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font-family: system-ui, "Yu Gothic UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  body { display: flex; flex-direction: column; }
+  #stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  #frame { position: relative; max-width: 100%; max-height: 100%; aspect-ratio: var(--ar, 16 / 9); width: 100%; }
+  #slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+  #ptr { position: absolute; pointer-events: none; transform: translate(-50%, -50%); border-radius: 50%; opacity: 0; }
+  #ptr.dot { background: radial-gradient(circle, rgba(255,255,255,0.95) 0 18%, var(--pc) 22% 45%, rgba(0,0,0,0) 72%); }
+  #ptr.ring { border: 3px solid var(--pc); background: transparent; transform: none; border-radius: 12px; }
+  #ptr.underline { border-bottom: 4px solid var(--pc); border-radius: 0; transform: none; }
+  #sub { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); max-width: 86%; text-align: center; font-size: clamp(14px, 2.4vw, 30px);
+         line-height: 1.45; padding: 0.2em 0.7em; background: rgba(0,0,0,0.72); border-radius: 6px; white-space: pre-line; display: none; }
+  #start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.55); cursor: pointer; }
+  #start div { text-align: center; background: rgba(20,22,25,0.92); border: 1px solid var(--accent); border-radius: 12px; padding: 22px 34px; }
+  #start b { display: block; font-size: 26px; color: var(--accent); margin-bottom: 6px; }
+  #bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bar); flex-wrap: wrap; }
+  #bar button, #bar select { background: #2a2d31; color: var(--fg); border: 1px solid #3a3e44; border-radius: 6px; padding: 5px 10px; font-size: 14px; cursor: pointer; }
+  #bar button:hover { border-color: var(--accent); }
+  #loop { opacity: 0.45; }
+  #loop.on { opacity: 1; border-color: var(--accent); color: var(--accent); }
+  #seek { flex: 1; min-width: 120px; accent-color: var(--accent); }
+  #pos, #help { color: var(--muted); font-size: 13px; white-space: nowrap; }
+  @media (max-width: 600px) { #help { display: none; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="frame">
+    <img id="slide" alt="">
+    <div id="ptr"></div>
+    <div id="sub"></div>
+    <div id="start"><div><b>__TITLE__</b><span id="startMsg"></span></div></div>
+  </div>
+</div>
+<div id="bar">
+  <button id="prev" title="">⏮</button>
+  <button id="play">▶</button>
+  <button id="next" title="">⏭</button>
+  <span id="pos">1 / 1</span>
+  <input id="seek" type="range" min="0" max="1000" value="0">
+  <select id="subSel"></select>
+  <select id="rateSel" title=""></select>
+  <button id="loop" title="" aria-pressed="false">🔁</button>
+  <span id="help"></span>
+</div>
+<audio id="voice" preload="auto"></audio>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+(function () {
+  // VoicedSlide の 1 ファイルの HTML (vs.writeHtml)。スライドの絵・スライドごとの声・ポインタ (0.1 秒ごとの位置)・字幕を 1 つに持ち、
+  // 声に合わせてスライドを進める。ネットワークには何も送らない (すべてこのファイルの中)
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const L = D.lang === "en" ? {
+    start: "Click to start", help: "Space: play/pause  ←/→: slides  S: subtitles  </>: speed  L: repeat", prev: "Previous slide", next: "Next slide", rate: "Playback speed", loop: "Repeat (after the last slide, start again from the first)", none: "No subtitles", ja: "日本語", en: "English"
+  } : {
+    start: "クリックして始めます", help: "Space 再生・一時停止　← → スライド　S 字幕　< > 速度　L リピート", prev: "前のスライド", next: "次のスライド", rate: "再生の速度", loop: "リピート再生 (最後のスライドの後、最初から続ける)", none: "字幕なし", ja: "日本語", en: "English"
+  };
+  document.documentElement.lang = D.lang || "ja";
+  $("startMsg").textContent = L.start; $("help").textContent = L.help; $("prev").title = L.prev; $("next").title = L.next;
+  $("frame").style.setProperty("--ar", D.width + " / " + D.height);
+  const ptr = $("ptr"), audio = $("voice"), sub = $("sub");
+  ptr.className = ["ring", "underline"].includes(D.pointer.shape) ? D.pointer.shape : "dot";
+  ptr.style.setProperty("--pc", D.pointer.color);
+  const S = D.slides, n = S.length, total = S.reduce((a, s) => a + s.dur, 0);
+  let k = 0, playing = false, started = false, subLang = D.subLangs.length ? D.subLangs[0] : "";
+  // 字幕の言語
+  const sel = $("subSel");
+  for (const v of ["", ...D.subLangs]) { const o = document.createElement("option"); o.value = v; o.textContent = v ? L[v] || v : L.none; sel.appendChild(o); }
+  sel.value = subLang; sel.onchange = () => { subLang = sel.value; draw(); };
+  if (!D.subLangs.length) sel.style.display = "none";
+
+  // 時計はページが持ち (performance.now)、声はそれに合わせる。音の出ない PC・自動再生が止められたときも、時計でスライドが進む
+  // 再生の速度 (rate): 時計を rate 倍で進め、声は audio.playbackRate で合わせる (高さは変えない)。ポインタ・字幕は時計に従う
+  let t0 = performance.now(), held = 0, rate = 1;   // held = t0 の時点 (止めている間はその間ずっと) の位置 (秒)
+  const local = () => (playing ? held + (performance.now() - t0) / 1000 * rate : held);
+  function setLocal(t) { held = t; t0 = performance.now(); }
+  const RATES = [0.75, 1, 1.25, 1.5, 2];
+  const rsel = $("rateSel"); rsel.title = L.rate;
+  for (const r of RATES) { const o = document.createElement("option"); o.value = r; o.textContent = "×" + r; rsel.appendChild(o); }
+  rsel.value = 1;
+  function setRate(r) {
+    const t = local(); rate = r; setLocal(t); rsel.value = r;
+    audio.defaultPlaybackRate = r; audio.playbackRate = r;
+    if ("preservesPitch" in audio) audio.preservesPitch = true;
+  }
+  rsel.onchange = () => setRate(parseFloat(rsel.value));
+  // リピート再生: 最後のスライドを読み終えたら、止めずに最初のスライドから続ける (展示・会場で流し続ける用)
+  let loop = false;
+  const lbtn = $("loop"); lbtn.title = L.loop;
+  function setLoop(v) { loop = v; lbtn.classList.toggle("on", v); lbtn.setAttribute("aria-pressed", v ? "true" : "false"); }
+  lbtn.onclick = () => setLoop(!loop);
+  function load(i, t) {
+    k = Math.max(0, Math.min(n - 1, i));
+    $("slide").src = S[k].img;
+    $("pos").textContent = (k + 1) + " / " + n;
+    setLocal(t || 0);
+    audio.pause();
+    if (S[k].audio) { audio.src = S[k].audio; const go = () => { audio.playbackRate = rate; try { audio.currentTime = local(); } catch (e) { /* ignore */ } if (playing) audio.play().catch(() => {}); }; if (audio.readyState >= 1) go(); else audio.onloadedmetadata = () => { audio.onloadedmetadata = null; go(); }; }
+    else audio.removeAttribute("src");
+    draw();
+  }
+  function draw() {
+    const t = local(), s = S[k];
+    // ポインタ: 0.1 秒ごとの [x y a (box)] (MP4 と同じ計算)
+    const P = s.ptr, i = Math.min(P.length - 1, Math.max(0, Math.round(t * 10)));
+    const p = P.length ? P[i] : null;
+    if (p && p[2] > 0) {
+      ptr.style.opacity = p[2];
+      if (ptr.className === "dot") {
+        const d = D.pointer.size * 2.6;
+        ptr.style.left = (100 * p[0]) + "%"; ptr.style.top = (100 * p[1]) + "%";
+        ptr.style.width = d + "%"; ptr.style.height = "auto"; ptr.style.aspectRatio = "1";
+      } else {
+        ptr.style.left = (100 * p[3]) + "%"; ptr.style.top = (100 * p[4]) + "%";
+        ptr.style.width = (100 * (p[5] - p[3])) + "%"; ptr.style.height = (100 * (p[6] - p[4])) + "%";
+      }
+    } else ptr.style.opacity = 0;
+    // 字幕 (SRT と同じ割り当て。時刻はスライドの先頭から)
+    const cues = subLang ? (s.subs[subLang] || []) : [];
+    const c = cues.find((q) => t >= q[0] && t < q[1]);
+    if (c) { sub.textContent = c[2]; sub.style.display = "block"; } else sub.style.display = "none";
+    const g = s.start + Math.min(t, s.dur);
+    $("seek").value = Math.round(1000 * g / total);
+  }
+  function tick() {
+    if (playing) {
+      const t = local();
+      if (S[k].audio && !audio.paused && Math.abs(audio.currentTime - t) > 0.3) { try { audio.currentTime = t; } catch (e) { /* ignore */ } }
+      draw();
+      if (t >= S[k].dur) next(true);
+    }
+    requestAnimationFrame(tick);
+  }
+  function play() {
+    if (!started) { started = true; $("start").style.display = "none"; }
+    setLocal(held); playing = true; $("play").textContent = "⏸";
+    if (S[k].audio) { audio.playbackRate = rate; try { audio.currentTime = held; } catch (e) { /* ignore */ } audio.play().catch(() => {}); }
+  }
+  function pause() { held = local(); playing = false; $("play").textContent = "▶"; audio.pause(); }
+  function toggle() { if (playing) pause(); else play(); }
+  function next(auto) { if (k < n - 1) load(k + 1, 0); else if (auto) { if (loop) load(0, 0); else { pause(); setLocal(S[k].dur); } } }
+  function prev() { load(local() > 2 ? k : k - 1, 0); }
+  $("play").onclick = toggle; $("next").onclick = () => next(false); $("prev").onclick = prev;
+  $("start").onclick = play;
+  $("seek").oninput = (e) => {
+    const g = total * e.target.value / 1000;
+    let i = 0; while (i < n - 1 && g >= S[i].start + S[i].dur) i++;
+    load(i, g - S[i].start);
+  };
+  document.addEventListener("keydown", (e) => {
+    if (e.target === sel || e.target === rsel) return;
+    if (e.key === " " || e.key === "k") { e.preventDefault(); toggle(); }
+    else if (e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); next(false); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); prev(); }
+    else if (e.key === "<" || e.key === ",") { setRate(RATES[Math.max(0, RATES.indexOf(rate) - 1)]); }
+    else if (e.key === ">" || e.key === ".") { setRate(RATES[Math.min(RATES.length - 1, RATES.indexOf(rate) + 1)]); }
+    else if (e.key === "l" || e.key === "L") { setLoop(!loop); }
+    else if (e.key === "s" || e.key === "S") { const o = ["", ...D.subLangs]; subLang = o[(o.indexOf(subLang) + 1) % o.length]; sel.value = subLang; draw(); }
+  });
+  load(0, 0);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

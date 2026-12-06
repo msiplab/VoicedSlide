@@ -1,0 +1,11 @@
+{
+  "converter": "pdftoppm",
+  "ttsEngine": "pyopenjtalk",
+  "pointerMode": "semi",
+  "subLangs": "ja,en",
+  "subTrack": true,
+  "synthBadge": "all",
+  "dictFile": "voicedslide-tutorial_dict.csv",
+  "ojtVoice": "m001",
+  "htmlTitle": "VoicedSlide 入門"
+}

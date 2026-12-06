@@ -1,0 +1,46 @@
+%% voicedslidemanual.sty --- VoicedSlide ユーザーマニュアルの体裁 (色は アプリと同じ #008855 基調)
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{voicedslidemanual}[2026/10/15]
+\RequirePackage[a4paper,margin=22mm]{geometry}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{amssymb}
+\RequirePackage{array,booktabs,tabularx,longtable}
+\RequirePackage{enumitem}
+\RequirePackage{fancyvrb}
+\RequirePackage[most]{tcolorbox}
+\RequirePackage{tikz}
+\usetikzlibrary{positioning}
+\RequirePackage{url}
+\RequirePackage[hidelinks]{hyperref}
+
+\definecolor{s2vgreen}{HTML}{008855}
+\definecolor{s2vpale}{HTML}{E6F3EE}
+\graphicspath{{figures/}{../tutorial/figures/}}   % 画面の写真はこのマニュアルの figures を先に
+\setlist{itemsep=1pt, topsep=3pt}
+
+% 見出しの色
+\renewcommand{\headfont}{\gtfamily\sffamily\color{s2vgreen}}
+
+% 画面のボタン・項目の名前
+\newcommand{\ui}[1]{\textbf{［#1］}}
+% コード・ファイル名 (% # _ & \ もそのまま書ける。表の中では % と # を使わない)
+\DeclareRobustCommand{\code}{\begingroup
+  \catcode`\\=12 \catcode`\%=12 \catcode`\#=12 \catcode`\_=12 \catcode`\&=12
+  \catcode`\~=12 \catcode`\$=12 \catcode`\^=12 \stv@code}
+\def\stv@code#1{\texttt{\detokenize{#1}}\endgroup}
+\newcommand{\bs}{\textbackslash}
+\providecommand{\key}[1]{\fbox{\small #1}}
+
+% 囲み (注意・補足)
+\newtcolorbox{note}[1]{enhanced, breakable, colback=s2vpale, colframe=s2vgreen,
+  boxrule=0.6pt, arc=2pt, left=2mm, right=2mm, top=1mm, bottom=1mm,
+  fonttitle=\gtfamily\small, title={#1}}
+
+% 流れ図の箱
+\tikzset{s2vstep/.style={draw=s2vgreen, thick, rounded corners=3pt, fill=s2vpale,
+  align=center, minimum height=11mm, minimum width=19mm}}
+
+% 例 (Verbatim) の体裁
+\fvset{frame=single, rulecolor=\color{s2vgreen!60}, fontsize=\small, xleftmargin=2mm, xrightmargin=2mm}
+\endinput
