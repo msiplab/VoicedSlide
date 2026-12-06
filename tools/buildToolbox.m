@@ -8,7 +8,8 @@ function file = buildToolbox(outDir)
 %   利用者は .mltbx をダブルクリックで入れ (MATLAB の［アドオン］→［アドオンの管理］で版の確認・更新・削除)、
 %   コマンド ウィンドウで VoicedSlideApp と打つ。パスはインストールが足す (このフォルダと SlideCore/)。
 %   識別子 (下の id) は変えない: 同じ id の新しい版を入れると、MATLAB が前の版を置き換える。
-%   作るのは Linux 側。git には入れず、MATLAB Drive の slidetools/toolbox/ に置く (アプリの共有フォルダとは別)。
+%   git には入れず、GitHub の Releases (https://github.com/msiplab/VoicedSlide/releases) に置く。
+%   配る人は、自分の共有フォルダ (MATLAB Drive の slidetools/toolbox/ など。アプリの共有フォルダとは別) にも置ける。
 
 arguments
     outDir string = ""

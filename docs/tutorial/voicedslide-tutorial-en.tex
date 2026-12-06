@@ -32,7 +32,7 @@
 \subtitle{Narrated videos from a PDF and a script}
 \author[Shogo Muramatsu]{Shogo Muramatsu}
 \institute[Niigata University]{Electrical and Information Engineering Program, Faculty of Engineering, Niigata University\\Anime and Visual Media Resources Sciences Program,\\Graduate School of Integrated Arts and Sciences, Niigata University}
-\date[October 2026]{October 2026\\[1mm]{\footnotesize App version: 1.15.7 (2026-10-29)}}
+\date[December 2026]{December 2026\\[1mm]{\footnotesize App version: 2.0.0 (2026-12-06)}}
 
 \begin{document}
 
@@ -112,21 +112,21 @@
 \contentsframe[{\narration[en]{Next is the [*Setup]. You only need to do it once.}}]
 
 \begin{frame}{Installing: with or without MATLAB}
-  \narration[en]{There are three ways to install the app.
-    If you have MATLAB, just double-click the [*toolbox] file.
-    If you do not have MATLAB, use the installer of the [*standalone app]; it also installs the free MATLAB Runtime.
-    If you want to see the contents, copy the shared [*folder] to your own MATLAB Drive.}
+  \narration[en]{The app is published on GitHub.
+    If you have MATLAB, just double-click the [*toolbox] file from the Releases page.
+    If you also want to see the contents, clone VoicedSlide and [*SlideCore] side by side in the same [*folder].
+    A [*standalone app] for people without MATLAB is not published; if whoever distributes the app provides one, use that.}
   \begin{itemize}
     \small
     \itemsep1mm
-    \item With MATLAB: double-click the \positive{toolbox} \cmd{VoicedSlide-<version>.mltbx} → \cmd{VoicedSlideApp} (update or remove in \btn{Manage Add-Ons})
-    \item Without MATLAB: the \positive{standalone app} (\cmd{VoicedSlideInstaller}; it also installs the free MATLAB Runtime) → VoicedSlide in the Start menu
-    \item To see the samples and contents: copy the shared \positive{folder} \cmd{voicedslide} to your MATLAB Drive
+    \item With MATLAB (easy): double-click the \positive{toolbox} \cmd{VoicedSlide-<version>.mltbx} from GitHub Releases → \cmd{VoicedSlideApp} (update or remove in \btn{Manage Add-Ons})
+    \item To see the samples and contents, or to develop: \cmd{git clone} \cmd{VoicedSlide} and \cmd{SlideCore} side by side in the same \positive{folder} → open \cmd{VoicedSlide} and run \cmd{VoicedSlideApp}
+    \item Without MATLAB: a \positive{standalone app} is not published (with MATLAB Compiler you can build one with \cmd{tools/buildApp})
   \end{itemize}
-  \begin{vex}{Installers are in a shared folder prepared by whoever distributes the app}
+  \begin{vex}{If someone distributes the app in a shared folder, you can also use the toolbox or standalone app there}
     Tools such as Poppler and ffmpeg are needed in every form (next pages). With the standalone app you do not need to check the toolboxes
   \end{vex}
-  \refline{Ask whoever distributes the app where the shared folders are\quad Details: section 3.2 of MANUAL.md (Japanese)}
+  \refline{\url{https://github.com/msiplab/VoicedSlide}\quad Details: section 3.2 of MANUAL.md (Japanese)}
 \end{frame}
 
 \begin{frame}{University and company licenses}
@@ -166,7 +166,7 @@
         \item Computer Vision Toolbox (recommended)
       \end{itemize}
     \item Add missing ones with \btn{Home} → \btn{Add-Ons} → \btn{Get Add-Ons}
-    \item Open the \cmd{voicedslide} folder as the \btn{Current Folder}
+    \item Open the \cmd{VoicedSlide} folder as the \btn{Current Folder} (not needed with the toolbox)
   \end{enumerate}
   \refline{Details: sections 3.1--3.2 of MANUAL.md}
 \end{frame}
@@ -345,7 +345,7 @@ First, we review the
       \end{itemize}
     \end{column}
   \end{columns}
-  \refline{Example: samples/sample\_script.md}
+  \refline{Example: samples/script/sample\_script.md}
 \end{frame}
 
 \begin{frame}{Generating the script automatically}
@@ -624,7 +624,7 @@ to estimate it stably.
       \appshot[.8\linewidth]{pptx-step1.png}
     \end{column}
   \end{columns}
-  \refline{Motions (fades etc.) are not reproduced. Hidden slides are skipped. Example: samples/sample\_slides.pptx}
+  \refline{Motions (fades etc.) are not reproduced. Hidden slides are skipped. Example: samples/pptx/sample\_slides.pptx}
 \end{frame}
 
 %=============================================================

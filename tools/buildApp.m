@@ -9,7 +9,8 @@ function outDir = buildApp(outDir, opts)
 %     app/        … VoicedSlide.exe (Linux は VoicedSlide と run_VoicedSlide.sh)。Runtime を入れてある PC ならこれだけで動く
 %     templates/、VoicedSlideユーザーマニュアル.pdf、VoicedSlide入門.pdf、はじめに.txt
 %   MATLAB Compiler はその OS のものしか作れないので、Windows 版は Windows で、Linux 版は Linux で作る。
-%   できたものは MATLAB Drive の slidetools/windows/VoicedSlide/ (Linux は linux/VoicedSlide/) に置く。
+%   単独アプリは公開していない。配る人が、自分の共有フォルダ (MATLAB Drive の slidetools/windows/VoicedSlide/ など。
+%   Linux は linux/VoicedSlide/) に置く。
 %   中身は publishToMatlabDrive(…, Media=false) の写し (SlideCore も) を一時フォルダに作ってから固める
 %   (何を入れるかは publishToMatlabDrive の 1 か所で決める)。
 %   単独アプリでできないこと: MATLAB の Whisper (speechClient)。聞き取りは whisper.cpp を使う。
@@ -85,8 +86,8 @@ if strlength(link) > 0, share = "共有リンク: " + link; else, share = "(共�
 t = [
 "VoicedSlide " + appVer + " (単独アプリ / standalone application)"
 ""
-"MATLAB を持っていない人のための形です。MATLAB を持っている人は、MATLAB Drive の共有フォルダ " + tools + " の"
-"toolbox/VoicedSlide-<版>.mltbx (ツールボックス) を使ってください。"
+"MATLAB を持っていない人のための形です。MATLAB を持っている人は、ツールボックス VoicedSlide-<版>.mltbx を使ってください"
+"(https://github.com/msiplab/VoicedSlide/releases か、共有フォルダ " + tools + " の toolbox/)。"
 share
 ""
 "■ 入れ方"
@@ -94,7 +95,7 @@ share
 "  (Runtime がすでにある PC では、app/ の VoicedSlide をそのまま実行できます)"
 ""
 "■ 使い方"
-"  VoicedSlide入門.pdf と VoicedSlideユーザーマニュアル.pdf (「入れ方と配り方」の章) を見てください。"
+"  VoicedSlide入門.pdf と VoicedSlideユーザーマニュアル.pdf (「入れ方」の節) を見てください。"
 "  templates/ に、PDF に添えるセリフと beamer のひな形があります。"
 "  Poppler (pdftoppm) と ffmpeg が要ります。声・聞き取りは MATLAB 版と同じく、その PC に入れたツールを使います。"
 ""
@@ -103,7 +104,7 @@ share
 ""
 "--- English ---"
 "For users without MATLAB. Run installer/VoicedSlideInstaller (it downloads the free MATLAB Runtime)."
-"See the user manual (chapter ""Installing and distributing""). Poppler (pdftoppm) and ffmpeg are required."
+"See the user manual (section ""入れ方""). Poppler (pdftoppm) and ffmpeg are required."
 "MATLAB Whisper (speechClient) is not available in the standalone application; whisper.cpp is used."
 ];
 writelines(t, file, Encoding="UTF-8");

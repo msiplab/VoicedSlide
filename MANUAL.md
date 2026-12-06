@@ -1,6 +1,6 @@
 # VoicedSlide ユーザーマニュアル
 
-**対応するアプリのバージョン: 1.17.0（2026-12-06）**　アプリのバージョンは、ウィンドウのタイトルか **[ヘルプ / 使える機能]** で確認できます。
+**対応するアプリのバージョン: 2.0.0（2026-12-06）**　アプリのバージョンは、ウィンドウのタイトルか **[ヘルプ / 使える機能]** で確認できます。
 
 PDF のスライドとセリフ（ナレーションの原稿）から、ナレーション付きの講義動画を作る MATLAB アプリです。
 読み上げに合わせて、スライド上の語をレーザーポインタで指すこともできます。
@@ -66,7 +66,7 @@ PDF のスライドとセリフ（ナレーションの原稿）から、ナレ�
 | 区分 | もの | 必要 | 用途 |
 |---|---|---|---|
 | 基本 | Windows 11 | **必須** | Windows 標準の音声合成と Photoshop 連携が Windows 専用です（Windows 10 はサポートが終了したため対象外。macOS・Linux は [付録 A](#付録-a-windows-以外macoslinuxで使う)） |
-| 基本 | MATLAB（R2023b 以降を推奨。R2026b で動作確認） | **必須** | アプリ本体です。MATLAB Online では動きません。MATLAB を持っていなければ、単独アプリと無料の MATLAB Runtime で使えます（→ [3.2](#32-入れ方matlab-を持っている人持っていない人)） |
+| 基本 | MATLAB（R2023b 以降を推奨。R2026b で動作確認） | **必須** | アプリ本体です。MATLAB Online では動きません。単独アプリ（MATLAB なしで動く形）は公開していません（→ [3.2](#32-入れ方matlab-を持っている人持っていない人)） |
 | 基本 | Audio / Signal Processing / Image Processing / Text Analytics Toolbox | **必須** | 音声の加工、画像の縮小、PDF のページ数と文字の照合（単独アプリには組み込み済み） |
 | 音声の元 | Windows 標準の音声（Haruka・女性） | **いずれか 1 つ必須** | 日本語版 Windows には最初から入っています |
 | 音声の元 | Windows 新音声（Ichiro・男性、Haruka・Ayumi・女性） | **いずれか 1 つ必須** | 男性の声を使うときに必要です。日本語版 Windows には最初から入っています |
@@ -105,7 +105,7 @@ PDF のスライドとセリフ（ナレーションの原稿）から、ナレ�
 
 ### 3.1 MATLAB と Toolbox を確認する
 
-単独アプリ（MATLAB を持っていない人。→ [3.2](#32-入れ方matlab-を持っている人持っていない人)）を使うときは、この節は飛ばします。
+配る人が用意した単独アプリ（→ [3.2](#32-入れ方matlab-を持っている人持っていない人)）を使うときは、この節は飛ばします。
 
 1. MATLAB を起動します。
 2. コマンド ウィンドウに次を入力して Enter を押します。
@@ -123,18 +123,107 @@ PDF のスライドとセリフ（ナレーションの原稿）から、ナレ�
 
 ### 3.2 入れ方（MATLAB を持っている人・持っていない人）
 
-アプリは次の 3 つの形で配っています。ツールボックスと単独アプリは、配る人が用意する MATLAB Drive の共有フォルダ（この文書では仮に **`slidetools`** と書きます。閲覧のみ）に、フォルダの形はアプリの共有フォルダ `voicedslide` にあります。
+アプリは GitHub の [msiplab/VoicedSlide](https://github.com/msiplab/VoicedSlide) で公開しています。使う人に合わせて、次のどれかで入れます。
+
+| 使う人 | 入れ方 | 起動 |
+|---|---|---|
+| **MATLAB を持っている人**（A. ツールボックス。かんたん） | [Releases](https://github.com/msiplab/VoicedSlide/releases) から `VoicedSlide-<版>.mltbx` を取り出し、ダブルクリック（または MATLAB で開く）。共通の部品 SlideCore も入り、パスも通ります | コマンド ウィンドウで `VoicedSlideApp` |
+| **MATLAB を持っている人**（B. git clone。開発する人・最新の main を使う人・見本やテストも見たい人） | VoicedSlide と SlideCore を、同じ親フォルダに並べて取り出す（下の「B. git で取り出す」） | MATLAB で `VoicedSlide` フォルダを開いて `VoicedSlideApp` |
+| **MATLAB を持っていない人** | 単独アプリは公開していません（下の「MATLAB を持っていない人」） | — |
+| **動画を見るだけの人** | 何も入れません。できた MP4（や 1 ファイルの HTML）を見ます | — |
+| **配る人が共有フォルダを用意している場合** | そこにあるツールボックス・フォルダの形・単独アプリのインストーラー（下の「配る人が共有フォルダを用意している場合」） | 形による |
+
+#### A. ツールボックス（MATLAB を持っている人。かんたん）
+
+1. <https://github.com/msiplab/VoicedSlide/releases> から `VoicedSlide-<版>.mltbx` を取り出します。
+2. ファイルをダブルクリックします（または MATLAB で開きます）。SlideCore も一緒に入り、パスも通ります。
+3. コマンド ウィンドウで `VoicedSlideApp` と打ちます。
+
+- **更新**: 新しい版の `.mltbx` をダブルクリックすると、前の版と入れ替わります。版の確認と削除は MATLAB の **[ホーム] → [アドオン] → [アドオンの管理]**。
+- 入門とマニュアルの PDF、ひな形（`templates/`）は、[アドオンの管理] の VoicedSlide の **[…] → [フォルダーを開く]** にあります。ツールボックスで入れたファイルは読み取り専用なので、ひな形は写してから使います（写したファイルが読み取り専用のままなら、プロパティで外します）。
+- **AnimatedSlide も入れるとき**: どちらのツールボックスにも SlideCore が入っています。両方を同じ時期の版にそろえてください（版の違う SlideCore が 2 つあると、起動時に「パスに SlideCore が 2 つあります」と知らせます。後から開いたアプリの SlideCore が、開いている両方のアプリで使われるためです。足りない版のときは、入れ替え方を示して止まります）。
+
+#### B. git で取り出す（開発する人・最新の main を使う人）
+
+VoicedSlide と、共通の部品 **SlideCore**（AnimatedSlide・RefactoredSlide と共通の処理）を、**同じ親フォルダに並べて**取り出します。
+
+```bash
+git clone https://github.com/msiplab/SlideCore.git
+git clone https://github.com/msiplab/VoicedSlide.git
+```
+
+MATLAB で、取り出した `VoicedSlide` フォルダを **[現在のフォルダー]** で開き、起動します。
+
+```matlab
+cd VoicedSlide      % 取り出した VoicedSlide のフォルダ
+VoicedSlideApp      % 起動
+```
+
+- `VoicedSlideApp` は、始めに `vsSetup` を呼んで、VoicedSlide と SlideCore をパスに加えます（自分で呼ぶ必要はありません。パスは保存しないので、MATLAB を開き直したら、また `VoicedSlide` フォルダを開いてから起動します）。
+- SlideCore は次の順に探します: `VoicedSlide` の中の `SlideCore` フォルダ → 隣のフォルダ `../SlideCore` → 環境変数 `SLIDECORE_ROOT` の場所。SlideCore は 0.19.0 以上が要ります（古いと、起動時にそう知らせて止まります）。
+- **git を使わないとき**: GitHub の 2 つのリポジトリのページで **[Code] → [Download ZIP]** を選び、展開したフォルダの名前を `VoicedSlide`・`SlideCore` に直して、同じ親フォルダに並べます。
+- 更新は、2 つのフォルダでそれぞれ `git pull` します（SlideCore も一緒に新しくします）。
+
+#### MATLAB を持っていない人
+
+**単独アプリ（MATLAB なしで動く形）は公開していません。**
+
+- MATLAB と MATLAB Compiler を持っている人が単独アプリを作り、同じ研究室や学科などの MATLAB を持っていない人に渡して使います（下の「単独アプリを自分で作る」）。
+- 所属先の配る人が単独アプリを用意していれば、それを使います（下の「単独アプリを使う（受け取った人）」と、次の「配る人が共有フォルダを用意している場合」）。
+- できた動画（MP4・1 ファイルの HTML）を見るだけなら、何も入れなくてかまいません。
+
+##### 単独アプリを自分で作る
+
+要るものは次の 3 つです。
+
+- MATLAB と **MATLAB Compiler**（アプリが使う Toolbox も。→ [2 章](#2-必要なもの)）。MATLAB Compiler が無いと、`buildApp` はエラーで止まります。
+- VoicedSlide と SlideCore を並べて取り出したフォルダ（上の B）。
+- 作りたい OS の PC。MATLAB Compiler は、動かしている OS のものだけ作れます（Windows 版は Windows で、Linux 版は Linux で）。
+
+MATLAB で次を実行します。数分かかります。
+
+```matlab
+cd VoicedSlide      % 取り出した VoicedSlide のフォルダ
+addpath tools
+buildApp            % dist/app-win64/ に作る (Linux は dist/app-glnxa64/)
+```
+
+`buildApp(outDir, Installer=false)` は、実行ファイルだけを `outDir` に作ります（インストーラーを作らないので速い。試すとき）。できるものは次のとおりです。
+
+| できるもの | 中身 |
+|---|---|
+| `installer/` | インストーラー `VoicedSlideInstaller`。**渡すのはこれ**です。無料の MATLAB Runtime をネットから取り出して入れます |
+| `app/` | 実行ファイル `VoicedSlide.exe`（Linux は `VoicedSlide` と `run_VoicedSlide.sh`）。SlideCore・`LICENSE`（VoicedSlide と SlideCore）・マニュアル（`MANUAL.md`）は、この中に入っています |
+| `templates/`・`はじめに.txt`・`LICENSE` | ひな形、受け取った人への短い説明、ライセンス |
+| `VoicedSlide入門.pdf`・`Introduction to VoicedSlide.pdf`・`VoicedSlideユーザーマニュアル.pdf` | 入門とマニュアルの PDF。**組版してあるときだけ**入ります（PDF はリポジトリに入っていません。先に `docs/tutorial` と `docs/manual` で `latexmk` を実行します。LuaLaTeX が要ります） |
+
+- `はじめに.txt` に書く共有フォルダの名前とリンクは、アドオンの `settings.json`（`toolsFolder`・`shareLink`。SlideCore の [ADDONS.md](https://github.com/msiplab/SlideCore/blob/main/ADDONS.md)）から取ります。アドオンが無ければ、仮の名前 `slidetools` と「場所は配った人に聞いてください」の文になります。
+- **渡すときの注意**: 作るのに使った MATLAB のライセンスの条件に従ってください（学術用など、使う目的や渡せる相手が限られるライセンスがあります）。アプリには VoicedSlide のライセンス（MIT。`LICENSE`）が付きます。外部のツール（Poppler・ffmpeg など）は入っていません。
+
+##### 単独アプリを使う（受け取った人）
+
+1. できたフォルダ（`app-win64` など）を丸ごと受け取ります。
+2. `installer/` の `VoicedSlideInstaller` を実行します。ネットワークにつながっている必要があります。無料の MATLAB Runtime（数 GB）も取り出して入れるので、最初は時間がかかります。
+3. Windows では、スタート メニューの VoicedSlide から起動します。最初の起動は 1 分ほどかかります（Windows では、その間ロゴと「起動しています…」の画面が出ます）。
+
+- Windows では、コード署名のないアプリとして警告が出ることがあります。［詳細情報］→［実行］で進めます。
+- 作ったときと同じリリースの MATLAB Runtime が入っている PC では、`app/` の実行ファイルをそのまま実行できます（Linux は `./run_VoicedSlide.sh <Runtime のフォルダ>`）。開くファイルを続けて書けます（`VoicedSlide.exe slides.pdf`。`.tex`・`.pptx` も）。
+- 外部のツール（Poppler・ffmpeg・Photoshop・Premiere Pro・PowerPoint・whisper.cpp・Ollama・TeX）は MATLAB 版と同じく、その PC に入れたものを使います（3.3 以降）。3.1 は飛ばします。
+- **単独アプリでできないこと**: MATLAB の Whisper（`speechClient`）は使えません（聞き取りは whisper.cpp）。
+- **更新**: 新しい版のインストーラーを実行します。
+
+#### 配る人が共有フォルダを用意している場合
+
+研究室や講義などで、配る人が MATLAB Drive の共有フォルダを用意していることがあります（公開の共有フォルダはありません。場所は配る人に聞いてください）。この文書では、ツールボックスと単独アプリを置くフォルダを仮に **`slidetools`**、フォルダの形のアプリを置くフォルダを **`voicedslide`** と書きます（どちらも閲覧のみ）。
 
 | 形 | 向いている人 | 入れ方 | 起動 |
 |---|---|---|---|
-| **ツールボックス**（`slidetools/toolbox/VoicedSlide-<版>.mltbx`） | MATLAB を持っている人（おすすめ） | ファイルをダブルクリック（または MATLAB で開く）。共通の部品 SlideCore も入り、パスも通ります | コマンド ウィンドウで `VoicedSlideApp` |
-| **フォルダ**（共有フォルダ `voicedslide` そのもの） | MATLAB を持っていて、見本・テスト・中身も見たい人 | 自分の PC か MATLAB Drive にコピーし、MATLAB の **[現在のフォルダー]** で開く | `VoicedSlideApp` |
+| **ツールボックス**（`slidetools/toolbox/VoicedSlide-<版>.mltbx`） | MATLAB を持っている人 | 上の A と同じ（ファイルをダブルクリック） | コマンド ウィンドウで `VoicedSlideApp` |
+| **フォルダ**（共有フォルダ `voicedslide` そのもの） | MATLAB を持っていて、見本・テスト・中身も見たい人 | 自分の PC か MATLAB Drive にコピーし、MATLAB の **[現在のフォルダー]** で開く（SlideCore は中の `SlideCore` に入っています） | `VoicedSlideApp` |
 | **単独アプリ**（`slidetools/windows/VoicedSlide/installer/VoicedSlideInstaller`、Linux は `linux/VoicedSlide/`） | MATLAB を持っていない人 | インストーラーを実行。無料の MATLAB Runtime（数 GB）もネットから入ります | スタート メニューの VoicedSlide |
 
-- **ツールボックスの更新**: 新しい版の `.mltbx` をダブルクリックすると、前の版と入れ替わります。版の確認と削除は MATLAB の **[ホーム] → [アドオン] → [アドオンの管理]**。入門とマニュアルの PDF、ひな形（`templates/`）は、[アドオンの管理] の VoicedSlide の **[…] → [フォルダーを開く]** にあります。ツールボックスで入れたファイルは読み取り専用なので、ひな形は写してから使います（写したファイルが読み取り専用のままなら、プロパティで外します）。
-- **AnimatedSlide も入れるとき**: どちらのツールボックスにも SlideCore が入っています。両方を同じ時期の版にそろえてください（版の違う SlideCore が 2 つあると、起動時に「パスに SlideCore が 2 つあります」と知らせます。後から開いたアプリの SlideCore が、開いている両方のアプリで使われるためです。足りない版のときは、入れ替え方を示して止まります）。
-- **単独アプリ**でも、外部のツール（Poppler・ffmpeg・Photoshop・Premiere Pro・PowerPoint・whisper.cpp・Ollama・TeX）は MATLAB 版と同じく、その PC に入れたものを使います（3.3 以降）。MATLAB の Whisper（`speechClient`）は使えません（聞き取りは whisper.cpp）。最初の起動は 1 分ほどかかります（Windows では、その間ロゴと「起動しています…」の画面が出ます）。
-- 共通の部品 **SlideCore**（AnimatedSlide と共通の処理）は、どの形にも入っていて、アプリが自動で見つけます。開発者が git で取り出すときは、`git clone https://github.com/msiplab/SlideCore.git` で VoicedSlide の**隣のフォルダ**に置きます（別の場所なら環境変数 `SLIDECORE_ROOT`）。ツールボックスは `tools/buildToolbox`、単独アプリとインストーラーは `tools/buildApp`（MATLAB Compiler。その OS のものだけ作れます）で作ります。
+- **単独アプリ**の入れ方・外部のツール・できないことは、上の「単独アプリを使う（受け取った人）」のとおりです。
+- **配る人へ**: ツールボックスは `tools/buildToolbox`、単独アプリとインストーラーは `tools/buildApp`（MATLAB Compiler。その OS のものだけ作れます）、フォルダの形は `tools/publishToMatlabDrive` で作ります。単独アプリの作り方は、上の「単独アプリを自分で作る」にあります。
 
 > **注意**: PDF や出力先のパスには、なるべく日本語と空白を使わないでください（例: `C:\work\lecture10.pdf`）。
 > アプリは対応していますが、Premiere でリンク切れが起きにくくなります。
@@ -215,7 +304,7 @@ PATH が通らない場合は、アプリの **[設定] タブ → [外部ツー
 | Windows 標準（System.Speech） | Haruka（女性） | 速い（1 枚あたり 1 秒未満） |
 | Windows 新音声（WinRT） | **Ichiro（男性）**、Haruka・Ayumi（女性） | 男性の声を選べる。1 枚あたり 2〜5 秒かかる |
 
-MATLAB で `voicedslide` フォルダを開いた状態で、次を実行します。
+アプリを一度起動した後（またはツールボックスを入れた後）、MATLAB で次を実行します。
 
 ```matlab
 slc.listVoices("windows")   % Windows 標準の音声
@@ -298,7 +387,7 @@ ollama pull モデル名
 - ［取り込む (zip)…］: zip に固めたアドオンを取り込みます
 - ［外す］: 登録を外します
 
-アドオンの `latex/` は、tex を組版するときの検索先に入ります。`.sty` を tex のフォルダに写さなくても読めます。登録は AnimatedSlide・RefactoredSlide と共通です。アドオンはだれでも作れます。作り方は SlideCore の `ADDONS.md` にあります。
+アドオンの `latex/` は、tex を組版するときの検索先に入ります。`.sty` を tex のフォルダに写さなくても読めます。登録は AnimatedSlide・RefactoredSlide と共通です。アドオンはだれでも作れます。作り方は SlideCore の [ADDONS.md](https://github.com/msiplab/SlideCore/blob/main/ADDONS.md) にあります。
 
 ### 3.7 動作確認
 
@@ -306,7 +395,7 @@ ollama pull モデル名
 2. 表の「必要」が **必須** の項目がすべて ✓ で、**どちらか必須** の項目が区分ごとに 1 つ以上 ✓ なら準備完了です。
 3. ソフトを入れた後は、ヘルプ画面の **[もう一度確認する]** を押します（確認結果は 1 日保存されるため）。
 
-詳しく確かめたいときは、MATLAB で `voicedslide` フォルダを開いて、次を実行します。最後に `45 Passed, 0 Failed` のように、Failed が 0 と表示されれば正常です。
+詳しく確かめたいときは、MATLAB で `VoicedSlide` フォルダ（git で取り出した形か、配る人のフォルダの形 `voicedslide`）を開いて、次を実行します。最後の行で Failed が 0 と表示されれば正常です（その PC に無いツールのテストは飛ばし、Incomplete に数えます）。
 
 ```matlab
 runtests("tests")
@@ -316,7 +405,7 @@ runtests("tests")
 
 ## 4. 起動と画面の見方
 
-MATLAB で `voicedslide` フォルダを開いて、次を実行します。
+ツールボックスで入れたときは、そのまま次を実行します。git で取り出した形（やフォルダの形）では、MATLAB で `VoicedSlide` フォルダを開いてから実行します。
 
 ```matlab
 VoicedSlideApp
@@ -334,7 +423,7 @@ VoicedSlideApp("C:\work\lecture10.pdf")
 
 ```
 ┌──────────────────────────────────────────────────────────────────┐
-│ VoicedSlide 1.3.0            [プロジェクトを開く…][プロジェクト保存…][ヘルプ / 使える機能] │ ← ① 題名
+│ VoicedSlide 2.0.0           [プロジェクトを開く…][プロジェクト保存…][ヘルプ / 使える機能] │ ← ① 題名
 │ ┌スライド (PDF・tex・pptx)┐ ┌セリフ (ナレーションの原稿)┐ ┌出力先 (動画・字幕・XML)┐ │
 │ │[PDF…][再読込] lecture.pdf│ │[読込…][保存][名前を付けて…] lecture_script.md│ │[出力先…] lecture_out│ │ ← ② ファイル
 │ └──────────────────────┘ └──────────────────────────┘ └──────────────────┘ │
@@ -345,7 +434,7 @@ VoicedSlideApp("C:\work\lecture10.pdf")
 │ 2  6.9 まず… │   セリフの編集欄                                               │
 │ ④ 一覧       │   [◀前][次▶][▶試聴][■停止][●録音][マイクのテスト][学習用の声を録る…][ポインタ確認] │
 ├─────────────┴────────────────────────────────────────────────────┤
-│ [① 画像化][③ 音声生成][⑤ XML/SRT 出力][⑤ MP4 書き出し][▶ すべて実行]   ログ │ ← ⑥ 実行
+│ [① 画像化][③ 音声生成][⑤ XML / SRT 出力][⑤ MP4 書き出し][▶ すべて実行]   ログ │ ← ⑥ 実行
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -385,7 +474,7 @@ VoicedSlideApp("C:\work\lecture10.pdf")
 3. **セリフを用意します**（→ [6 章](#6-セリフを用意する手動半自動全自動)）。
    - 左の一覧でスライドを選び、編集欄に書きます。
    - **[▶ 試聴]** で読み上げを確かめます。
-4. **[セリフ保存]** で保存します（Markdown 形式 `.md` を推奨）。
+4. セリフの **[保存]** で保存します（Markdown 形式 `.md` を推奨）。
 5. 必要に応じて**レーザーポインタを設定します**（→ [7 章](#7-レーザーポインタ手動半自動全自動)）。
 6. **[すべて実行]** を押します。音声・字幕と、設定「「すべて実行」で作るもの」で選んだもの（MP4 / Premiere 用 XML / 両方）が出力先にできます。
    - 30 枚・2 分程度の動画で、数分かかります。
@@ -405,8 +494,8 @@ VoicedSlideApp("C:\work\lecture10.pdf")
 - 改行は自由です。読み上げのときは、つなげて 1 つのセリフになります。
 - 空のスライドは、無音で数秒表示されます（設定の「セリフなしの表示」）。
 - 欄の下の **[話速]・[前の無音]・[後の無音]** で、そのスライドだけ設定を変えられます。空欄なら全体の設定が使われます。
-- 外部のエディタで書いて **[セリフ読込…]** で読み込むこともできます（→ [10 章](#10-ファイル形式の仕様)）。
-  - **ひな形を書き出す**: PDF を開いたあと、セリフが空のまま **[名前を付けて…]** で `.md` に保存すると、全スライド分の `# slide 番号` が入ったひな形ができます。これをエディタで書き、**[セリフ読込…]** で読み込みます。`.csv` で保存すれば Excel でも書けます。
+- 外部のエディタで書いて セリフの **[読込…]** で読み込むこともできます（→ [10 章](#10-ファイル形式の仕様)）。
+  - **ひな形を書き出す**: PDF を開いたあと、セリフが空のまま **[名前を付けて…]** で `.md` に保存すると、全スライド分の `# slide 番号` が入ったひな形ができます。これをエディタで書き、セリフの **[読込…]** で読み込みます。`.csv` で保存すれば Excel でも書けます。
 
 ### 半自動（テンプレートで下書き）
 
@@ -510,7 +599,7 @@ ChatGPT・Microsoft Copilot・Claude など、ふだん使っている生成 AI 
    - 依頼文には、条件（全自動と同じ）、返事の形式、スライドごとの文字、今のセリフ、参考セリフの抜粋が入ります。
 3. 生成 AI に依頼文を貼り付けます。スライドの PDF も添付すると、図や数式も読んでもらえます。
 4. 返事全体をコピーし、**[返事を取り込む]** を押します。返事に書かれているスライドのセリフだけが置き換わります（前後の会話は無視します）。
-   - 返事を `.md` で保存して **[セリフ読込…]** で読み込んでもかまいません（この場合はセリフ全体が置き換わります）。
+   - 返事を `.md` で保存して セリフの **[読込…]** で読み込んでもかまいません（この場合はセリフ全体が置き換わります）。
 5. 内容を確認して直します。
 
 > **外部に送られるもの**: 依頼文に入ったスライドの文字と参考セリフは、その生成 AI のサービスに送られます。大学の情報管理の規程に従い、所属機関が利用を認めているサービスを使ってください。
@@ -668,7 +757,7 @@ ChatGPT・Microsoft Copilot・Claude など、ふだん使っている生成 AI 
 2. 講師の声を切り出して `train.list` を作ります（上の「講師の声で学習し直す」の 1. と同じ。学生の声などが入っていないものだけを残します）。
 3. Style-Bert-VITS2 の Python で学習します（20 分の声で、GPU で 35 分ほど）。読み上げで録った声だけなら、学習用の声の窓の **[この声で学習する…]** で、アプリから学習できます（→ 6 章「学習用の声を録る」の 7.）。
    ```
-   .venv/bin/python <voicedslide>/tools/sbv2_train.py --root . --list train.list --name 名前
+   .venv/bin/python <VoicedSlide のフォルダ>/tools/sbv2_train.py --root . --list train.list --name 名前
    ```
 4. 最後に出る `SBV2_MODEL` のファイル（`.safetensors`）を、設定の **[Style-Bert-VITS2 のモデル]** に指定し、**[音声合成エンジン]** を「講師の声で学習した日本語向けの音声 (Style-Bert-VITS2)」にします。
 5. **[抑揚の倍率 (Style-Bert-VITS2)]**（既定 1）と **[話す長さの倍率]**（既定 1.1。大きいほどゆっくり）で話し方を変えられます。
@@ -809,7 +898,7 @@ e2k のプログラムは Unlicense、モデルは Wiktionary・JMdict/EDICT（C
 
 ### LaTeX（beamer）のソースにセリフを書く
 
-**ひな形**: `templates/voicedslide-template.tex`（セリフ・英語のセリフ・`\pointhere`・overlay の例）を写し、PDF の［選ぶ…］で開くと組版して読み込みます（写した先でもそのまま組版できます）。英語版は `voicedslide-template-en.tex`（`\narration[en]` だけで書く）。
+**ひな形**: `templates/voicedslide-template.tex`（セリフ・英語のセリフ・`\pointhere`・overlay の例）を写し、［PDF…］で開くと組版して読み込みます（写した先でもそのまま組版できます）。英語版は `voicedslide-template-en.tex`（`\narration[en]` だけで書く）。
 
 beamer でスライドを作っている場合は、**TeX のフレームの中にセリフを書けます**。セリフは PDF には表示されず、PDF の中に添付ファイルとして埋め込まれます。PDF 1 つを渡せば、アプリがセリフと位置を読み込みます。Overleaf で作った PDF でも使えます。
 
@@ -837,9 +926,9 @@ beamer でスライドを作っている場合は、**TeX のフレームの中�
 | `[*@名前]` | セリフの中で、`\pointhere{名前}` の位置をポインタで指します（読み上げません） |
 
 - **使い方**: アプリの **[PDF…]** で `.tex` を選ぶと、アプリが latexmk で組版し、PDF を開きます。TeX と同じフォルダに `latexmkrc` があれば、その設定に従います。なければ LuaLaTeX で組版します。
-- **スタイルファイル**: `s2vnarration.sty` は共通の部品 SlideCore の `latex` フォルダ（`voicedslide/SlideCore/latex`）にあり、アプリから組版するときは自動で使われます。自分で組版する場合や Overleaf では、`s2vnarration.sty` を TeX と同じフォルダにコピーしてください。Overleaf ではコンパイラを **LuaLaTeX** にします。
+- **スタイルファイル**: `s2vnarration.sty` は共通の部品 SlideCore の `latex` フォルダ（git で取り出した形では隣の `SlideCore/latex`、ツールボックスやフォルダの形ではアプリの中の `SlideCore/latex`）にあり、アプリから組版するときは自動で使われます。自分で組版する場合や Overleaf では、`s2vnarration.sty` を TeX と同じフォルダにコピーしてください。Overleaf ではコンパイラを **LuaLaTeX** にします。
 - **PDF だけで使う**: TeX の `\narration` を書いて組版した PDF は、**[PDF…]** で PDF を選ぶだけでセリフが読み込まれます。
-- **セリフは TeX で直す**: TeX から読み込んだセリフは、アプリでは表示だけで、編集・自動生成・印の挿入はできません（元の TeX と食い違わないようにするためです）。TeX を直してから **[再読込 (TeX / pptx)]** を押してください。
+- **セリフは TeX で直す**: TeX から読み込んだセリフは、アプリでは表示だけで、編集・自動生成・印の挿入はできません（元の TeX と食い違わないようにするためです）。TeX を直してから **[再読込]** を押してください。
 - **書けない文字**: セリフの中の `%`・`#`・`&` は `\%`・`\#`・`\&` と書きます。`\alert{…}` などの命令は取り除かれ、中の文字だけが読み上げられます。
 - 例は `samples/tex/sample_narration.tex` にあります。
 - `[*@名前]` は位置の印なので、`@rate` などの語をセリフの中で読ませたいときは、角かっこで囲まずにそのまま書きます。
@@ -862,7 +951,7 @@ This slide explains [*image restoration|画像復元].
 ```
 
 - `[*語]` でポインタ、`@rate`・`@padBefore`・`@padAfter` でスライドごとの設定、`@en` の行から下が英語のセリフです。
-- **セリフは PowerPoint で直す**: アプリでは表示だけです。ノートを直して保存し、**[再読込 (TeX / pptx)]** を押してください。
+- **セリフは PowerPoint で直す**: アプリでは表示だけです。ノートを直して保存し、**[再読込]** を押してください。
 - **PowerPoint の操作中**: 書き出しの間（1 分ほど）は PowerPoint を操作しないでください。PowerPoint を閉じていた場合は、終わると自動で終了します。元の `.pptx` は変更しません。
 - 例は `samples/pptx/sample_slides.pptx` にあります（2 枚目がアニメーション付き、3 枚目が非表示スライド）。
 
@@ -895,7 +984,7 @@ This slide explains [*image restoration|画像復元].
 | モード | 指す場所とタイミングの決め方 |
 |---|---|
 | なし | ポインタを表示しません |
-| 手動（指定ファイル） | CSV ファイルに、時刻と位置（または語）を書いておきます（→ [10.3 節](#103-ポインタ指定ファイル手動モード)） |
+| 手動（指定ファイル） | CSV ファイルに、時刻と位置（または語）を書いておきます（→ [10.3 節](#103-ポインタ指定ファイル手動モード-csv)） |
 | 半自動（セリフ中の [*語]） | セリフの中に印を書きます。**その語を読み上げる瞬間**に、スライド上の同じ語を指します |
 | 全自動（[*語] を自動で補う） | 印のない文に、スライドとセリフに共通する語を自動で見つけて印を補います |
 
@@ -1022,7 +1111,7 @@ This slide explains [*image restoration|画像復元].
 
 ### Premiere Pro で仕上げる
 
-アプリの **[XML/SRT 出力]**（または設定「「すべて実行」で作るもの」を Premiere にして **[すべて実行]**）で、`presentation.xml` と字幕を作っておきます。Premiere Pro のメニューの名前は、版によって少し違うことがあります。
+アプリの **[XML / SRT 出力]**（または設定「「すべて実行」で作るもの」を Premiere にして **[すべて実行]**）で、`presentation.xml` と字幕を作っておきます。Premiere Pro のメニューの名前は、版によって少し違うことがあります。
 
 #### 1. 読み込む
 
@@ -1118,7 +1207,7 @@ Premiere Pro 2026 で、この手順で字幕が表示されることを確認�
 | | 1 枚の最大の長さ（録音） | 90 秒 | 録音から整理するとき、1 枚に使う録音の長さの上限 |
 | | 参照音声・GPT-SoVITS の版・抑揚の倍率 | （空）・v2ProPlus・0.6 | 音声合成エンジンが「講義の声に似せる」のとき（→ 6 章） |
 | | Style-Bert-VITS2 のモデル・抑揚の倍率・話す長さの倍率・話し方のスタイル・スタイルの強さ | （空）・1・1.1・（空 = Neutral）・1 | 音声合成エンジンが「Style-Bert-VITS2」のとき（→ 6 章）。スタイルはモデルの style 名 |
-| | Open JTalk の声 | M001（男性）・Mei（女性） | 音声合成エンジンが「日本語の音声 (Open JTalk / pyopenjtalk)」のとき（→ 6 章「日本語の音声（Open JTalk / pyopenjtalk）」）。どちらも CC BY 3.0 |
+| | Open JTalk の声 | Mei（女性） | Mei（女性）/ M001（男性）。音声合成エンジンが「日本語の音声 (Open JTalk / pyopenjtalk)」のとき（→ 6 章「日本語の音声（Open JTalk / pyopenjtalk）」）。どちらも CC BY 3.0 |
 | | Kokoro の声・Kokoro の場所 | af_heart・（空 = 探す） | 音声合成エンジンが「英語の音声 (Kokoro)」のとき（→ 6 章「英語の音声（Kokoro）」）。英語のセリフ専用 |
 | 音声 | 声を明るく | 6 dB | 講義の録音・吹き込み・講義の声に似せた音声の、高い音を持ち上げて低い音を少し下げる（こもった声を聞きやすく。0 で使わない） |
 | | 区間のないスライド（録音） | セリフを音声合成で読む | 音声合成で読む / 無音 |
@@ -1337,7 +1426,7 @@ SNR,S N R,en
 
 ## 付録 A. Windows 以外（macOS・Linux）で使う
 
-> **動作の確認は一部だけです。** Linux（MATLAB R2026b）では、部品ごとのテスト（Windows・PowerPoint が要るものを除く）と、TeX の組版・セリフの読み込みを確かめました。アプリを通した音声合成・動画の書き出しと、macOS では試していません。足りない部分を補う方法の目安として書いています。
+> **動作の確認は一部だけです。** Linux（MATLAB R2026b）では、部品ごとのテスト（Windows・PowerPoint が要るものを除く）と、TeX の組版・Open JTalk の音声合成・MP4 の書き出しまで確かめました。macOS では試していません。足りない部分を補う方法の目安として書いています。
 
 ### A.1 何が使えて、何を置き換えるか
 

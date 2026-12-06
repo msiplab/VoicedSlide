@@ -12,7 +12,7 @@
 \title{\textcolor{s2vgreen}{VoicedSlide} ユーザーマニュアル\\[2mm]
   \large PDF のスライドとセリフから、ナレーション付きの講義動画を作る}
 \author{新潟大学 工学部 MSIP Lab\quad 村松 正吾\\[1mm]{\small 新潟大学大学院 総合学術研究科 アニメ・映像資源科学プログラム}}
-\date{対応するアプリのバージョン：1.17.0（2026-12-06）\\[2mm]{\small 開発には MATLAB Agentic Toolkit と Claude Code を利用しました。}}
+\date{対応するアプリのバージョン：2.0.0（2026-12-06）\\[2mm]{\small 開発には MATLAB Agentic Toolkit と Claude Code を利用しました。}}
 
 \begin{document}
 \maketitle
@@ -88,7 +88,7 @@ VoicedSlide は、\textbf{PDF のスライド}と\textbf{スライドごとの�
   \midrule
   Windows 11 & \textbf{必須} & Windows 標準の音声合成と Photoshop 連携が Windows の機能です（Windows 以外は\ref{app:other}） \\
   音声の元（Windows の音声合成・外部コマンド・クラウド・講師の声の音声合成、またはマイク） & \textbf{いずれか 1 つ} & セリフを読む声。自分の声で吹き込むならマイクだけで足ります。過去の講義の録音から作るときは要りません \\
-  MATLAB（R2026b で確認） & \textbf{必須} & アプリ本体。MATLAB Online では動きません。持っていなければ単独アプリ（下の「入れ方」） \\
+  MATLAB（R2026b で確認） & \textbf{必須} & アプリ本体。MATLAB Online では動きません。単独アプリ（MATLAB なしで動く形）は公開していません（下の「入れ方」） \\
   Audio・Signal Processing・Image Processing・Text Analytics Toolbox & \textbf{必須} & 音声の加工、画像の縮小、PDF の文字の照合（単独アプリには組み込み済み） \\
   Poppler（pdftoppm・pdftotext） & \textbf{推奨} & PDF の画像化と、PDF の文字の位置（ポインタ）。Photoshop でも画像化できます \\
   ffmpeg & \textbf{推奨} & MP4 に音声と字幕を入れます。Premiere Pro で仕上げるだけなら不要です \\
@@ -111,7 +111,106 @@ PDF を画像にするツール（Poppler か Photoshop）と、動画を出力�
 
 \subsection{入れ方（MATLAB を持っている人・持っていない人）}\label{sec:install}
 
-アプリは次の 3 つの形で配っています。ツールボックスと単独アプリは、配る人が用意する MATLAB Drive の共有フォルダ（この文書では仮に \code{slidetools} と書きます。閲覧のみ）に、フォルダの形はアプリの共有フォルダ \code{voicedslide} にあります。
+アプリは GitHub の \url{https://github.com/msiplab/VoicedSlide} で公開しています。使う人に合わせて、次のどれかで入れます。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{44mm}X}
+  \toprule
+  使う人 & 入れ方と起動 \\
+  \midrule
+  \textbf{MATLAB を持っている人}（A. ツールボックス。かんたん） & Releases（\url{https://github.com/msiplab/VoicedSlide/releases}）から \code{VoicedSlide-<版>.mltbx} を取り出し、ダブルクリックで入れます（SlideCore も入り、パスも通ります）。コマンド ウィンドウで \code{VoicedSlideApp} \\
+  \textbf{MATLAB を持っている人}（B. git clone。開発する人・最新の main を使う人・見本やテストも見たい人） & VoicedSlide と SlideCore を、同じ親フォルダに並べて取り出します（下のコマンド）。MATLAB で \code{VoicedSlide} フォルダを開いて \code{VoicedSlideApp} \\
+  \textbf{MATLAB を持っていない人} & 単独アプリは公開していません（下の「MATLAB を持っていない人」） \\
+  \textbf{動画を見るだけの人} & 何も入れません。できた MP4（や 1 ファイルの HTML）を見ます \\
+  \textbf{配る人が共有フォルダを用意している場合} & そこにあるツールボックス・フォルダの形・単独アプリのインストーラー（下の表） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{A. ツールボックス（MATLAB を持っている人。かんたん）}
+\begin{itemize}
+  \item \textbf{更新}：新しい版の \code{.mltbx} をダブルクリックすると前の版と入れ替わります。版の確認と削除は \ui{ホーム} → \ui{アドオン} → \ui{アドオンの管理}。
+  \item PDF とひな形（\code{templates/}）は、VoicedSlide の \ui{…} → \ui{フォルダーを開く} にあります。ツールボックスのファイルは読み取り専用なので、ひな形は写してから使います。
+  \item \textbf{AnimatedSlide も入れるとき}：どちらのツールボックスにも SlideCore が入っています。両方を同じ時期の版にそろえてください（版の違う SlideCore が 2 つあると、起動時に知らせます。後から開いたアプリの SlideCore が、開いている両方のアプリで使われるためです）。
+\end{itemize}
+
+\paragraph{B. git で取り出す（開発する人・最新の main を使う人）}
+VoicedSlide と、共通の部品 SlideCore（AnimatedSlide・RefactoredSlide と共通の処理）を、\textbf{同じ親フォルダに並べて}取り出します。
+\begin{Verbatim}
+git clone https://github.com/msiplab/SlideCore.git
+git clone https://github.com/msiplab/VoicedSlide.git
+\end{Verbatim}
+MATLAB で、取り出した \code{VoicedSlide} フォルダを \ui{現在のフォルダー} で開き、起動します。
+\begin{Verbatim}
+cd VoicedSlide      % 取り出した VoicedSlide のフォルダ
+VoicedSlideApp      % 起動
+\end{Verbatim}
+\begin{itemize}
+  \item \code{VoicedSlideApp} は、始めに \code{vsSetup} を呼んで、VoicedSlide と SlideCore をパスに加えます（自分で呼ぶ必要はありません。パスは保存しないので、MATLAB を開き直したら、また \code{VoicedSlide} フォルダを開いてから起動します）。
+  \item SlideCore は次の順に探します：\code{VoicedSlide} の中の \code{SlideCore} フォルダ → 隣のフォルダ \code{../SlideCore} → 環境変数 \code{SLIDECORE\_ROOT} の場所。SlideCore は 0.19.0 以上が要ります（古いと、起動時にそう知らせて止まります）。
+  \item \textbf{git を使わないとき}：GitHub の 2 つのリポジトリのページで \ui{Code} → \ui{Download ZIP} を選び、展開したフォルダの名前を \code{VoicedSlide}・\code{SlideCore} に直して、同じ親フォルダに並べます。
+  \item 更新は、2 つのフォルダでそれぞれ \code{git pull} します（SlideCore も一緒に新しくします）。
+\end{itemize}
+
+\paragraph{MATLAB を持っていない人}
+\textbf{単独アプリ（MATLAB なしで動く形）は公開していません。}
+\begin{itemize}
+  \item MATLAB と MATLAB Compiler を持っている人が単独アプリを作り、同じ研究室や学科などの MATLAB を持っていない人に渡して使います（下の「単独アプリを自分で作る」）。
+  \item 所属先の配る人が単独アプリを用意していれば、それを使います（下の「単独アプリを使う（受け取った人）」と、次の「配る人が共有フォルダを用意している場合」）。
+  \item できた動画（MP4・1 ファイルの HTML）を見るだけなら、何も入れなくてかまいません。
+\end{itemize}
+
+\subparagraph{単独アプリを自分で作る}
+要るものは次の 3 つです。
+\begin{itemize}
+  \item MATLAB と \textbf{MATLAB Compiler}（アプリが使う Toolbox も。\ref{sec:prepare} 章の「必要なもの」）。MATLAB Compiler が無いと、\code{buildApp} はエラーで止まります。
+  \item VoicedSlide と SlideCore を並べて取り出したフォルダ（上の B）。
+  \item 作りたい OS の PC。MATLAB Compiler は、動かしている OS のものだけ作れます（Windows 版は Windows で、Linux 版は Linux で）。
+\end{itemize}
+MATLAB で次を実行します。数分かかります。
+\begin{Verbatim}
+cd VoicedSlide      % 取り出した VoicedSlide のフォルダ
+addpath tools
+buildApp            % dist/app-win64/ に作る (Linux は dist/app-glnxa64/)
+\end{Verbatim}
+\code{buildApp(outDir, Installer=false)} は、実行ファイルだけを \code{outDir} に作ります（インストーラーを作らないので速い。試すとき）。できるものは次のとおりです。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright}p{48mm}X}
+  \toprule
+  できるもの & 中身 \\
+  \midrule
+  \code{installer/} & インストーラー \code{VoicedSlideInstaller}。\textbf{渡すのはこれ}です。無料の MATLAB Runtime をネットから取り出して入れます \\
+  \code{app/} & 実行ファイル \code{VoicedSlide.exe}（Linux は \code{VoicedSlide} と \code{run\_VoicedSlide.sh}）。SlideCore・\code{LICENSE}（VoicedSlide と SlideCore）・マニュアル（\code{MANUAL.md}）は、この中に入っています \\
+  \code{templates/}・\code{はじめに.txt}・\code{LICENSE} & ひな形、受け取った人への短い説明、ライセンス \\
+  \code{VoicedSlide入門.pdf}・\code{Introduction to VoicedSlide.pdf}・\code{VoicedSlideユーザーマニュアル.pdf} & 入門とマニュアルの PDF。\textbf{組版してあるときだけ}入ります（PDF はリポジトリに入っていません。先に \code{docs/tutorial} と \code{docs/manual} で \code{latexmk} を実行します。Lua\LaTeX が要ります） \\
+  \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+  \item \code{はじめに.txt} に書く共有フォルダの名前とリンクは、アドオンの \code{settings.json}（\code{toolsFolder}・\code{shareLink}。SlideCore の \code{ADDONS.md}）から取ります。アドオンが無ければ、仮の名前 \code{slidetools} と「場所は配った人に聞いてください」の文になります。
+  \item \textbf{渡すときの注意}：作るのに使った MATLAB のライセンスの条件に従ってください（学術用など、使う目的や渡せる相手が限られるライセンスがあります）。アプリには VoicedSlide のライセンス（MIT。\code{LICENSE}）が付きます。外部のツール（Poppler・ffmpeg など）は入っていません。
+\end{itemize}
+
+\subparagraph{単独アプリを使う（受け取った人）}
+\begin{enumerate}
+  \item できたフォルダ（\code{app-win64} など）を丸ごと受け取ります。
+  \item \code{installer/} の \code{VoicedSlideInstaller} を実行します。ネットワークにつながっている必要があります。無料の MATLAB Runtime（数 GB）も取り出して入れるので、最初は時間がかかります。
+  \item Windows では、スタート メニューの VoicedSlide から起動します。最初の起動は 1 分ほどかかります（Windows では、その間ロゴと「起動しています…」の画面が出ます）。
+\end{enumerate}
+\begin{itemize}
+  \item Windows では、コード署名のないアプリとして警告が出ることがあります。\ui{詳細情報} → \ui{実行} で進めます。
+  \item 作ったときと同じリリースの MATLAB Runtime が入っている PC では、\code{app/} の実行ファイルをそのまま実行できます（Linux は \code{./run\_VoicedSlide.sh <Runtime のフォルダ>}）。開くファイルを続けて書けます（\code{VoicedSlide.exe slides.pdf}。\code{.tex}・\code{.pptx} も）。
+  \item 外部のツール（Poppler・ffmpeg・Photoshop・Premiere Pro・PowerPoint・whisper.cpp・Ollama・\TeX）は MATLAB 版と同じく、その PC に入れたものを使います。下の「インストールの手順」の 1 と 2 は要りません。
+  \item \textbf{単独アプリでできないこと}：MATLAB の Whisper（\code{speechClient}）は使えません（聞き取りは whisper.cpp）。
+  \item \textbf{更新}：新しい版のインストーラーを実行します。
+\end{itemize}
+
+\paragraph{配る人が共有フォルダを用意している場合}
+研究室や講義などで、配る人が MATLAB Drive の共有フォルダを用意していることがあります（公開の共有フォルダはありません。場所は配る人に聞いてください）。この文書では、ツールボックスと単独アプリを置くフォルダを仮に \code{slidetools}、フォルダの形のアプリを置くフォルダを \code{voicedslide} と書きます（どちらも閲覧のみ）。
 
 \begin{center}
 \small
@@ -119,31 +218,30 @@ PDF を画像にするツール（Poppler か Photoshop）と、動画を出力�
   \toprule
   形 & 向いている人 & 入れ方と起動 \\
   \midrule
-  \textbf{ツールボックス}（\code{toolbox/} の \code{VoicedSlide-<版>.mltbx}） & MATLAB を持っている人（おすすめ） & ダブルクリックで入れます（SlideCore も入り、パスも通ります）。コマンド ウィンドウで \code{VoicedSlideApp} \\
-  \textbf{フォルダ}（共有フォルダそのもの） & MATLAB を持っていて、見本・テスト・中身も見たい人 & PC か MATLAB Drive に写し、\ui{現在のフォルダー} で開いて \code{VoicedSlideApp} \\
+  \textbf{ツールボックス}（\code{toolbox/} の \code{VoicedSlide-<版>.mltbx}） & MATLAB を持っている人 & 上の A と同じ（ダブルクリック）。コマンド ウィンドウで \code{VoicedSlideApp} \\
+  \textbf{フォルダ}（共有フォルダ \code{voicedslide} そのもの） & MATLAB を持っていて、見本・テスト・中身も見たい人 & PC か MATLAB Drive に写し、\ui{現在のフォルダー} で開いて \code{VoicedSlideApp}（SlideCore は中の \code{SlideCore} に入っています） \\
   \textbf{単独アプリ}（\code{windows/} の下の VoicedSlide の installer。Linux は \code{linux/} の下） & MATLAB を持っていない人 & インストーラーを実行（無料の MATLAB Runtime もネットから入ります）。スタート メニューの VoicedSlide \\
   \bottomrule
 \end{tabularx}
 \end{center}
 
 \begin{itemize}
-  \item \textbf{ツールボックスの更新}：新しい版の \code{.mltbx} をダブルクリックすると前の版と入れ替わります。版の確認と削除は \ui{ホーム} → \ui{アドオン} → \ui{アドオンの管理}。PDF とひな形（\code{templates/}）は、VoicedSlide の \ui{…} → \ui{フォルダーを開く} にあります。ツールボックスのファイルは読み取り専用なので、ひな形は写してから使います。
-  \item \textbf{AnimatedSlide も入れるとき}：どちらのツールボックスにも SlideCore が入っています。両方を同じ時期の版にそろえてください（版の違う SlideCore が 2 つあると、起動時に知らせます。後から開いたアプリの SlideCore が、開いている両方のアプリで使われるためです）。
-  \item \textbf{単独アプリ}でも、外部のツール（Poppler・ffmpeg・Photoshop・Premiere Pro・PowerPoint・whisper.cpp・Ollama・\TeX）はその PC に入れたものを使います。MATLAB の Whisper は使えません（聞き取りは whisper.cpp）。最初の起動は 1 分ほどかかります（Windows では、その間ロゴと「起動しています…」の画面が出ます）。単独アプリでは、下の手順の 1 と 2 は要りません。
+  \item \textbf{単独アプリ}の入れ方・外部のツール・できないことは、上の「単独アプリを使う（受け取った人）」のとおりです。
+  \item \textbf{配る人へ}：ツールボックスは \code{tools/buildToolbox}、単独アプリとインストーラーは \code{tools/buildApp}（MATLAB Compiler。その OS のものだけ作れます）、フォルダの形は \code{tools/publishToMatlabDrive} で作ります。単独アプリの作り方は、上の「単独アプリを自分で作る」にあります。
 \end{itemize}
 
 \subsection{インストールの手順}
 
 \begin{enumerate}
   \item \textbf{Toolbox を確かめる}：MATLAB のコマンド ウィンドウで \code{ver} を実行し、上の表の Toolbox があるか確かめます。足りないものは \ui{ホーム} タブ → \ui{アドオン} → \ui{アドオンの入手} で入れます。
-  \item \textbf{アプリを入れる}：上の「入れ方」のどれか。フォルダの形なら \code{voicedslide} フォルダを PC（か MATLAB Drive）にコピーし、MATLAB の \ui{現在のフォルダー} で開きます。共通の部品 SlideCore はその中の \code{SlideCore} に入っていて、アプリが自動で見つけます（git で取り出すときは \code{msiplab/SlideCore} を VoicedSlide の隣のフォルダに clone）。
+  \item \textbf{アプリを入れる}：上の「入れ方」のどれか。ツールボックスならダブルクリックで入ります。git で取り出した形（や配る人のフォルダの形）なら、\code{VoicedSlide} フォルダを MATLAB の \ui{現在のフォルダー} で開きます。共通の部品 SlideCore は、アプリが自動で見つけます。
   \item \textbf{Poppler と ffmpeg を入れる}：スタートボタンを右クリック → \ui{ターミナル} を開き、次を実行します。
 \begin{Verbatim}
 winget install oschwartz10612.Poppler
 winget install Gyan.FFmpeg
 \end{Verbatim}
   終わったら \textbf{MATLAB を再起動}します（PATH の変更を反映させるためです）。
-  \item \textbf{日本語の音声を確かめる}：MATLAB で次を実行し、\code{Microsoft Haruka Desktop} と \code{Microsoft Ichiro} が出れば準備完了です。
+  \item \textbf{日本語の音声を確かめる}：アプリを一度起動した後（またはツールボックスを入れた後）、MATLAB で次を実行し、\code{Microsoft Haruka Desktop} と \code{Microsoft Ichiro} が出れば準備完了です。
 \begin{Verbatim}
 slc.listVoices("windows")   % Windows 標準の音声
 slc.listVoices("winrt")     % Windows 新音声 (男性の Ichiro など)
@@ -165,7 +263,7 @@ slc.listVoices("winrt")     % Windows 新音声 (男性の Ichiro など)
   \item[\ui{外す}] 登録を外します。
 \end{description}
 
-アドオンの \code{latex/} は、tex を組版するときの検索先に入ります。\code{.sty} を tex のフォルダに写さなくても読めます。登録は AnimatedSlide・RefactoredSlide と共通です。アドオンはだれでも作れます。作り方は SlideCore の \code{ADDONS.md} にあります。
+アドオンの \code{latex/} は、tex を組版するときの検索先に入ります。\code{.sty} を tex のフォルダに写さなくても読めます。登録は AnimatedSlide・RefactoredSlide と共通です。アドオンはだれでも作れます。作り方は SlideCore の \code{ADDONS.md}（\url{https://github.com/msiplab/SlideCore/blob/main/ADDONS.md}）にあります。
 
 \subsection{動作確認}
 
@@ -175,7 +273,7 @@ slc.listVoices("winrt")     % Windows 新音声 (男性の Ichiro など)
 \section{起動と画面}\label{sec:screen}
 %=============================================================
 
-MATLAB で \code{voicedslide} フォルダを開き、次を実行します。PDF を指定して起動することもできます。
+ツールボックスで入れたときは、そのまま次を実行します。git で取り出した形（やフォルダの形）では、MATLAB で \code{VoicedSlide} フォルダを開いてから実行します。PDF を指定して起動することもできます。
 \begin{Verbatim}
 VoicedSlideApp
 VoicedSlideApp("C:\work\lecture10.pdf")
@@ -192,7 +290,7 @@ VoicedSlideApp("C:\work\lecture10.pdf")
   \draw[s2vgreen] (0,5.8) -- (17.6,5.8);
   \draw[s2vgreen] (0,1) -- (17.6,1);
   \draw[s2vgreen] (3.6,1) -- (3.6,5.8);
-  \node[anchor=west] at (0.2,8.0) {\textcircled{\scriptsize 1}\ VoicedSlide 1.3.0 \quad \ui{プロジェクトを開く…}\ \ui{プロジェクト保存…}\ \ui{ヘルプ / 使える機能}};
+  \node[anchor=west] at (0.2,8.0) {\textcircled{\scriptsize 1}\ VoicedSlide 2.0.0 \quad \ui{プロジェクトを開く…}\ \ui{プロジェクト保存…}\ \ui{ヘルプ / 使える機能}};
   \node[anchor=west] at (0.2,7.1) {\textcircled{\scriptsize 2}\ スライド \ui{PDF…}\ \ui{再読込}\quad セリフ \ui{読込…}\ \ui{保存}\ \ui{名前を付けて…}\quad 出力先 \ui{出力先…}};
   \node[anchor=west] at (0.2,6.2) {\textcircled{\scriptsize 3}\ \ui{① スライド}\ \ui{② セリフ}\ \ui{③ 音声}\ \ui{④ ポインタ}\ \ui{⑤ 出力}\quad 次は: ［③ 音声生成］で音声を作ります};
   \node[align=left, anchor=north west] at (0.2,5.6) {\textcircled{\scriptsize 4}\ スライド一覧\\[1mm] No\quad 秒\quad セリフ\\ 1\quad 7.7\quad 本日は…\\ 2\quad 6.9\quad まず…};
@@ -530,7 +628,7 @@ setenv("OPENAI_API_KEY", "sk-...（自分のキー）")
 
 \subsection{動作確認のテスト}
 
-MATLAB で \code{voicedslide} フォルダを開いて \code{runtests("tests")} を実行し、最後に Failed が 0 と出れば正常です。
+MATLAB で \code{VoicedSlide} フォルダ（git で取り出した形か、配る人のフォルダの形 \code{voicedslide}）を開いて \code{runtests("tests")} を実行し、最後の行で Failed が 0 と出れば正常です（その PC に無いツールのテストは飛ばし、Incomplete に数えます）。
 
 %=============================================================
 \section{設定項目の一覧}\label{app:settings}
@@ -664,7 +762,7 @@ SNR,S N R,en
 \section{LaTeX（beamer）のソースにセリフを書く}\label{app:tex}
 %=============================================================
 
-\textbf{ひな形}：\code{templates/voicedslide-template.tex}（セリフ・英語のセリフ・\code{\textbackslash pointhere}・overlay の例）を写し、PDF の \ui{選ぶ…} で開くと組版して読み込みます（写した先でもそのまま組版できます）。英語版は \code{voicedslide-template-en.tex}（\code{\textbackslash narration[en]} だけで書く）。
+\textbf{ひな形}：\code{templates/voicedslide-template.tex}（セリフ・英語のセリフ・\code{\textbackslash pointhere}・overlay の例）を写し、\ui{PDF…} で開くと組版して読み込みます（写した先でもそのまま組版できます）。英語版は \code{voicedslide-template-en.tex}（\code{\textbackslash narration[en]} だけで書く）。
 
 beamer でスライドを作っている場合は、\TeX{} のフレームの中にセリフを書けます。セリフは PDF には表示されず、PDF の中に添付ファイルとして埋め込まれます。\textbf{PDF 1 つを \ui{PDF…} で開けば}、アプリがセリフと位置を読み込みます。Overleaf で作った PDF でも使えます。
 
@@ -696,8 +794,8 @@ beamer でスライドを作っている場合は、\TeX{} のフレームの中
 \end{center}
 
 \begin{itemize}
-  \item \code{s2vnarration.sty} は共通の部品 SlideCore の \code{latex} フォルダ（\code{voicedslide} の中の \code{SlideCore}）にあります。アプリで \code{.tex} を開くと自動で使います。自分で組版するときや Overleaf では、\TeX{} と同じフォルダにコピーし、コンパイラを LuaLaTeX にします。
-  \item \TeX{} から読んだセリフは、アプリでは表示だけです（元の \TeX{} と食い違わないため）。\TeX{} を直して \ui{再読込 (\TeX{} / pptx)} を押します。
+  \item \code{s2vnarration.sty} は共通の部品 SlideCore の \code{latex} フォルダ（git で取り出した形では隣の \code{SlideCore}、ツールボックスやフォルダの形ではアプリの中の \code{SlideCore}）にあります。アプリで \code{.tex} を開くと自動で使います。自分で組版するときや Overleaf では、\TeX{} と同じフォルダにコピーし、コンパイラを LuaLaTeX にします。
+  \item \TeX{} から読んだセリフは、アプリでは表示だけです（元の \TeX{} と食い違わないため）。\TeX{} を直して \ui{再読込} を押します。
   \item セリフの中の \code{%}・\code{#}・\code{&} は \code{\%}・\code{\#}・\code{\&} と書きます。\texttt{\bs alert\{…\}} などの命令は取り除かれ、中の文字だけを読みます。
   \item 例は \path{samples/tex/sample_narration.tex} にあります。
 \end{itemize}
@@ -901,7 +999,7 @@ python3.10 -m venv .venv
 \end{Verbatim}
   \item 上と同じ \code{train.list} で学習します（20 分の声で、GPU で 35 分ほど）。
 \begin{Verbatim}
-.venv/bin/python <voicedslide>/tools/sbv2_train.py \
+.venv/bin/python <VoicedSlide のフォルダ>/tools/sbv2_train.py \
     --root . --list train.list --name 名前
 \end{Verbatim}
   \item 最後に出る \code{SBV2_MODEL} のファイルを設定の \ui{Style-Bert-VITS2 のモデル} に指定し、\ui{音声合成エンジン} を「講師の声で学習した日本語向けの音声 (Style-Bert-VITS2)」にします。\ui{抑揚の倍率} と \ui{話す長さの倍率} で話し方を変えられます。

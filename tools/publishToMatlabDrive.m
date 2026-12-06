@@ -12,7 +12,7 @@ function dest = publishToMatlabDrive(dest, opts)
 %                   英語版の Introduction to VoicedSlide.pdf / .mp4 (voicedslide-tutorial-en.tex。並べて置く。1.6.0)、
 %                   入門・Introduction の 1 ファイルの HTML (.html。ブラウザで開く。1.12.0)、
 %                   ユーザーマニュアルの PDF (VoicedSlideユーザーマニュアル.pdf。直下に。1.14.1 までは docs/) (あれば)
-%   コピーしないもの: CLAUDE.md (開発者向け), archive/, docs の組版用ファイル, .git
+%   コピーしないもの: tools/ (学習のスクリプトを除く)・docs の組版用ファイル・.git など、上に挙げていないもの
 %
 %   +vs/・tests/・samples/・SlideCore/ はコピー先で作り直す (消えたファイルが残らないように)。
 %   コピー先の直下にある利用者のファイル (PDF・セリフ・出力フォルダなど) には触れない。

@@ -1,10 +1,10 @@
 # VoicedSlide
 
-バージョン 1.17.0（2026-12-06）。変更点は [CHANGELOG.md](CHANGELOG.md) を参照してください。
+バージョン 2.0.0（2026-12-06）。変更点は [CHANGELOG.md](CHANGELOG.md) を参照してください。
 
 PDF のスライドとセリフから、ナレーション付きの講義動画を作る MATLAB アプリです。
 
-> **GitHub のリポジトリは公開しています**（[msiplab/VoicedSlide](https://github.com/msiplab/VoicedSlide)・[msiplab/AnimatedSlide](https://github.com/msiplab/AnimatedSlide)・[msiplab/RefactoredSlide](https://github.com/msiplab/RefactoredSlide)・[msiplab/SlideCore](https://github.com/msiplab/SlideCore)）。MATLAB を持っていない方は、単独アプリも使えます（下の「入れ方」）。
+> **GitHub のリポジトリは公開しています**（[msiplab/VoicedSlide](https://github.com/msiplab/VoicedSlide)・[msiplab/AnimatedSlide](https://github.com/msiplab/AnimatedSlide)・[msiplab/RefactoredSlide](https://github.com/msiplab/RefactoredSlide)・[msiplab/SlideCore](https://github.com/msiplab/SlideCore)）。入れ方は下の「入れ方」にあります。
 
 - Windows の日本語音声で読み上げます。男性（Ichiro）か女性（Haruka・Ayumi）を選べます。
 - 音声と字幕の言語を、日本語と英語から別々に選べます。字幕は SRT（Premiere 用）と MP4 の字幕トラックで出力します。
@@ -22,13 +22,27 @@ PDF のスライドとセリフから、ナレーション付きの講義動画�
 
 ## 入れ方（MATLAB を持っている人・持っていない人）
 
-インストール用のファイルは、配る人が用意する MATLAB Drive の共有フォルダ（この文書では仮に **`slidetools`** と書きます。閲覧のみ。どれを選ぶかは中の `README.txt`）にあります。
-
 | 使う人 | 入れるもの | 起動 |
 |---|---|---|
-| **MATLAB を持っている** | ツールボックス `slidetools/toolbox/VoicedSlide-<版>.mltbx` をダブルクリック（SlideCore も入る。更新・削除は MATLAB の［アドオン］→［アドオンの管理］）。またはアプリの共有フォルダ `voicedslide` を自分の MATLAB Drive に写す | `VoicedSlideApp` |
-| **MATLAB を持っていない** | 単独アプリ `slidetools/windows/VoicedSlide/`（Linux は `linux/VoicedSlide/`）の `installer/VoicedSlideInstaller` を実行（無料の MATLAB Runtime もネットから入る） | スタート メニューの VoicedSlide |
+| **MATLAB を持っている**（A. かんたん） | [Releases](https://github.com/msiplab/VoicedSlide/releases) からツールボックス `VoicedSlide-<版>.mltbx` を取り出してダブルクリック（SlideCore も入る。更新・削除は MATLAB の［アドオン］→［アドオンの管理］） | `VoicedSlideApp` |
+| **MATLAB を持っている**（B. 開発する人・最新の main を使う人） | VoicedSlide と SlideCore を、同じ親フォルダに並べて git clone（下のコマンド） | MATLAB で `VoicedSlide` フォルダを開いて `VoicedSlideApp` |
+| **MATLAB を持っていない** | 単独アプリは公開していません。MATLAB Compiler を持っている人が `tools/buildApp` で作って渡せます。作り方と、受け取った人の入れ方は [MANUAL.md](MANUAL.md#matlab-を持っていない人) の 3.2 | — |
 | **動画を見るだけ** | 何も入れない。できた MP4 を見る | — |
+| **配る人が共有フォルダを用意している** | そこにあるツールボックス・フォルダの形・単独アプリのインストーラーのどれか（[MANUAL.md](MANUAL.md) の 3.2） | `VoicedSlideApp`、単独アプリはスタート メニュー |
+
+B のコマンド:
+
+```bash
+git clone https://github.com/msiplab/SlideCore.git
+git clone https://github.com/msiplab/VoicedSlide.git
+```
+
+```matlab
+cd VoicedSlide      % 取り出した VoicedSlide のフォルダ
+VoicedSlideApp      % 起動 (隣の SlideCore を自動で見つける)
+```
+
+git を使わないときは、GitHub の［Code］→［Download ZIP］で 2 つとも取り出し、フォルダの名前を `VoicedSlide`・`SlideCore` に直して並べます。SlideCore は 0.19.0 以上が要ります。
 
 どの形でも、Poppler（`pdftoppm`）・ffmpeg などの外部のツールは、その PC に入れます。単独アプリでは、MATLAB の Whisper（`speechClient`）は使えません（聞き取りは whisper.cpp）。詳しくは [MANUAL.md](MANUAL.md) の「3.2 入れ方」。
 
@@ -58,10 +72,11 @@ runtests("tests")              % 単体テスト
 | PDF を画像にする | Adobe Photoshop ／ Poppler（pdftoppm） | どちらか必須 |
 | 動画を出力する | Adobe Premiere Pro（XML）／ ffmpeg（MP4） | どちらか必須 |
 
-MATLAB の Toolbox と Adobe Photoshop / Premiere Pro は、大学や会社の包括ライセンスで使えることがあります（[MANUAL.md の 3 章](MANUAL.md#大学会社のライセンス)）。
-macOS・Linux での動作は未確認ですが、外部コマンドの音声合成と Poppler で動かす方法を [MANUAL.md の付録 A](MANUAL.md#付録-a-windows-以外macoslinuxで使う) に書いています。
 | PDF の文字を読む | Poppler（pdftotext）、Computer Vision Toolbox（OCR） | 推奨 |
 | そのほか | LaTeX（TeX 入力）、LLMs with MATLAB アドオン（OpenAI / Ollama） | 任意 |
+
+MATLAB の Toolbox と Adobe Photoshop / Premiere Pro は、大学や会社の包括ライセンスで使えることがあります（[MANUAL.md の 3 章](MANUAL.md#大学会社のライセンス)）。
+macOS・Linux での動作の確認は一部だけですが（macOS は未確認）、外部コマンドの音声合成と Poppler で動かす方法を [MANUAL.md の付録 A](MANUAL.md#付録-a-windows-以外macoslinuxで使う) に書いています。
 
 ## 構成
 
@@ -72,15 +87,15 @@ macOS・Linux での動作は未確認ですが、外部コマンドの音声合
 | `+vs/` | 処理の本体のうち VoicedSlide だけのもの（動画・字幕・Premiere・録音から整理・自分の声で吹き込む・声の学習・pptx・LLM の下書き） |
 | `templates/` | ひな形: PDF に添えるセリフ (`template_script.md`) と TeX (beamer) のひな形 (`voicedslide-template.tex`)。英語版は `*_en.md` / `*-en.tex` |
 | `samples/` | セリフ・読み替え辞書・ポインタ指定ファイル・TeX・PowerPoint にセリフを書く例・参考セリフ (Zoom の文字起こし) の例 |
-| `resources/` | アプリのロゴ（MSIP Lab） |
+| `resources/` | アプリのロゴ（MSIP Lab）、画面の文の英訳（`i18n_en.csv`）、1 ファイルの HTML のひな形（`player.html`）、学習用の声の組み込みの文（`train_sentences_ja.txt`） |
 | `tests/` | 単体テスト |
 | `docs/tutorial/` | 初心者向けマニュアル（beamer）。セリフは TeX の各フレームに `\narration{…}` で書いてある（読み替え辞書は `voicedslide-tutorial_dict.csv`）。`makeTutorialVideo`（またはこのアプリで `.tex` を開く）で動画にする。英語版は `voicedslide-tutorial-en.tex`（スライドも英語。`makeTutorialVideo(Lang="en")`、声は Kokoro） |
 | `docs/manual/` | ユーザーマニュアル（A4、LuaLaTeX）。本文は基本の使い方、複雑な機能は付録。`latexmk voicedslide-manual.tex` で PDF にする（内容は MANUAL.md と同じにそろえる） |
-| `tools/publishToMatlabDrive.m` | 利用者に必要なファイルだけを MATLAB Drive にコピーする（共有用） |
-| `tools/buildToolbox.m`・`tools/buildApp.m` | ツールボックス（`.mltbx`。MATLAB を持っている人向け）と、アプリ全体の単独アプリとインストーラー（MATLAB Compiler。MATLAB を持たない人向け）を作る（開発用） |
+| `tools/publishToMatlabDrive.m` | 利用者に必要なファイルだけを MATLAB Drive にコピーする（配る人が共有フォルダを用意するとき） |
+| `tools/buildToolbox.m`・`tools/buildApp.m` | ツールボックス（`.mltbx`。MATLAB を持っている人向け）と、アプリ全体の単独アプリとインストーラー（MATLAB Compiler。MATLAB を持たない人向け）を作る（開発する人・配る人用。単独アプリは公開していません） |
 | `tools/sbv2_train.py` | 講師の声で日本語向けの音声（Style-Bert-VITS2）を学習する（AGPL-3.0。下の「ライセンス」） |
 | `tools/sovits_train.py` | 講義の声に似せる学習（GPT-SoVITS） |
-| SlideCore（別のリポジトリ msiplab/SlideCore） | AnimatedSlide と共通の部品（`+slc`: 台本・TeX・PDF と指し棒の位置・声の合成・聞き取り・設定、`latex/s2vnarration.sty`、読み上げの `tools/sbv2_tts.py`・`sovits_tts.py`）。開発では隣のフォルダ `../SlideCore` に clone する。MATLAB Drive の `voicedslide` には `SlideCore/` として同梱 |
+| SlideCore（別のリポジトリ [msiplab/SlideCore](https://github.com/msiplab/SlideCore)） | AnimatedSlide・RefactoredSlide と共通の部品（`+slc`: 台本・TeX・PDF と指し棒の位置・声の合成・聞き取り・設定、`latex/s2vnarration.sty`、読み上げの `tools/sbv2_tts.py`・`sovits_tts.py`）。git で取り出すときは隣のフォルダ `../SlideCore` に clone する。ツールボックスと、配る人が作るフォルダの形・単独アプリには同梱 |
 | `LICENSE` | ライセンス（MIT） |
 | `CHANGELOG.md` | 更新履歴 |
 

@@ -18,7 +18,7 @@
 \subtitle{PDF とセリフからナレーション付き動画を作る}
 \author[村松 正吾]{村松 正吾}
 \institute[新潟大学]{新潟大学 工学部 工学科 電子情報通信プログラム\\新潟大学大学院 総合学術研究科 アニメ・映像資源科学プログラム}
-\date[2026年10月]{2026年10月\\[1mm]{\footnotesize 対応するアプリのバージョン：1.17.0（2026-12-06）}}
+\date[2026年12月]{2026年12月\\[1mm]{\footnotesize 対応するアプリのバージョン：2.0.0（2026-12-06）}}
 
 \begin{document}
 
@@ -104,21 +104,22 @@
   \narration[en]{Next is [*the setup|環境設定]. You only need to do it once.}}]
 
 \begin{frame}{入れ方：MATLAB がある人・ない人}
-  \narration{アプリの入れ方は三通りです。
-    MATLAB を持っている人は、[*ツールボックス]のファイルをダブルクリックするだけです。
-    MATLAB を持っていない人は、[*単独アプリ]のインストーラーを使います。無料の MATLAB Runtime も一緒に入ります。
-    中身も見たい人は、共有[*フォルダ]を自分の MATLAB Drive に写して使います。}
-  \narration[en]{There are three ways to install the app. If you have MATLAB, just double-click the [*toolbox|ツールボックス] file. If you do not have MATLAB, use the installer of the [*standalone application|単独アプリ]; it also installs the free MATLAB Runtime. If you want to see the contents, copy the shared [*folder|フォルダ] to your own MATLAB Drive.}
+  \narration{アプリは GitHub で公開しています。
+    MATLAB を持っている人は、Releases にある[*ツールボックス]のファイルをダブルクリックするだけです。
+    中身も見たい人は、VoicedSlide と [*SlideCore] を、同じ[*フォルダ]に並べて git clone します。
+    MATLAB を持っていない人のための[*単独アプリ]は、公開していません。配る人が用意していれば、それを使います。}
+  \narration[en]{The app is published on GitHub. If you have MATLAB, just double-click the [*toolbox|ツールボックス] file from the Releases page. If you also want to see the contents, clone VoicedSlide and [*SlideCore] side by side in the same [*folder|フォルダ]. A [*standalone application|単独アプリ] for people without MATLAB is not published; if whoever distributes the app provides one, use that.}
   \begin{itemize}
-    \itemsep2mm
-    \item MATLAB を持っている：\positive{ツールボックス} \cmd{VoicedSlide-<版>.mltbx} をダブルクリック → \cmd{VoicedSlideApp}（更新・削除は \btn{アドオンの管理}）
-    \item MATLAB を持っていない：\positive{単独アプリ}（\cmd{VoicedSlideInstaller}。無料の MATLAB Runtime も入る）→ スタート メニューの VoicedSlide
-    \item 見本や中身も見たい：共有\positive{フォルダ} \cmd{voicedslide} を自分の MATLAB Drive に写す
+    \small
+    \itemsep1mm
+    \item MATLAB を持っている（かんたん）：\positive{ツールボックス}（GitHub の Releases の \cmd{VoicedSlide-<版>.mltbx}）をダブルクリック → \cmd{VoicedSlideApp}（更新・削除は \btn{アドオンの管理}）
+    \item 見本や中身も見たい・開発する：\cmd{VoicedSlide} と \cmd{SlideCore} を同じ\positive{フォルダ}に並べて \cmd{git clone} → \cmd{VoicedSlide} を開いて \cmd{VoicedSlideApp}
+    \item MATLAB を持っていない：\positive{単独アプリ}は公開していない（MATLAB Compiler があれば \cmd{tools/buildApp} で作れる）
   \end{itemize}
-  \begin{vex}{ツールボックスと単独アプリは、配る人が用意する共有フォルダに}
+  \begin{vex}{配る人の共有フォルダがあれば、そこのツールボックス・単独アプリも使える}
     Poppler・ffmpeg などのツールは、どの形でも必要です（次のページから）。単独アプリでは、下の Toolbox の確認は要りません
   \end{vex}
-  \refline{共有フォルダの場所は、配る人に聞いてください　詳しくは MANUAL.md の 3.2 節}
+  \refline{\url{https://github.com/msiplab/VoicedSlide}　詳しくは MANUAL.md の 3.2 節}
 \end{frame}
 
 \begin{frame}{大学・会社のライセンス}
@@ -160,7 +161,7 @@
         \item Computer Vision Toolbox（推奨）
       \end{itemize}
     \item 足りないものは \btn{ホーム} → \btn{アドオン} → \btn{アドオンの入手} で追加
-    \item \cmd{voicedslide} フォルダを \btn{現在のフォルダー} で開く
+    \item \cmd{VoicedSlide} フォルダを \btn{現在のフォルダー} で開く（ツールボックスなら不要）
   \end{enumerate}
   \refline{詳しくは MANUAL.md の 3.1〜3.2 節}
 \end{frame}
@@ -341,7 +342,7 @@
       \end{itemize}
     \end{column}
   \end{columns}
-  \refline{例：samples/sample\_script.md}
+  \refline{例：samples/script/sample\_script.md}
 \end{frame}
 
 \begin{frame}{セリフの自動生成}
@@ -627,7 +628,7 @@ First, we review the
       \appshot[.8\linewidth]{pptx-step1.png}
     \end{column}
   \end{columns}
-  \refline{動き (フェードなど) は再現しない．非表示スライドは除く．例：samples/sample\_slides.pptx}
+  \refline{動き (フェードなど) は再現しない．非表示スライドは除く．例：samples/pptx/sample\_slides.pptx}
 \end{frame}
 
 %=============================================================

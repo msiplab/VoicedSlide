@@ -6,5 +6,5 @@ function v = version()
 %   上げたら、README.md・MANUAL.md の冒頭とチュートリアル (docs/tutorial/voicedslide-tutorial.tex の \date) も
 %   同じ表記にし、CHANGELOG.md に変更点を書く (tests/tVs.m の docVersion で確かめる)。
 
-v = "1.17.0 (2026-12-06)";
+v = "2.0.0 (2026-12-06)";
 end

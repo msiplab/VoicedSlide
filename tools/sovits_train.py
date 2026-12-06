@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Shogo Muramatsu
 """GPT-SoVITS を講師の声で学習し直す (微調整)。webui.py の「一括の前処理 → SoVITS の学習 → GPT の学習」と同じ手順
 
     <GPT-SoVITS>/.venv/bin/python tools/sovits_train.py --root <GPT-SoVITS> --list samples.list --exp lecturer

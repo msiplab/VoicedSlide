@@ -44,6 +44,6 @@ __pycache__/
 # 配布物 (tools/buildApp・buildToolbox。git には入れない)
 dist/
 
-# 開発の引継ぎ資料は研究室のアドオン SlideLab に置く
+# 開発の引継ぎ資料 (リポジトリに入れない)
 CLAUDE.md
 CLAUDE.local.md

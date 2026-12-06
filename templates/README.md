@@ -5,12 +5,12 @@
 | ファイル | 使いかた |
 |---|---|
 | `template_script.md`（英語版 `template_script_en.md`） | **PDF に添えるセリフ**。スライドの PDF（PowerPoint・Keynote・Google スライドなど何で作ってもよい）と同じフォルダに `<PDF の名前>_script.md` という名前で写し、セリフを書きます。アプリで PDF を選ぶと読み込みます。TeX は要りません |
-| `voicedslide-template.tex`（英語版 `voicedslide-template-en.tex`） | **TeX（beamer）で書く**ときのひな形。スライドとセリフ（`\narration`）を 1 つのファイルに書きます。アプリで PDF の［選ぶ…］からこの tex を開くと組版して読み込みます（写した先でもそのまま組版できます） |
+| `voicedslide-template.tex`（英語版 `voicedslide-template-en.tex`） | **TeX（beamer）で書く**ときのひな形。スライドとセリフ（`\narration`）を 1 つのファイルに書きます。アプリの［PDF…］からこの tex を開くと組版して読み込みます（写した先でもそのまま組版できます） |
 | `latexmkrc` | このフォルダのままコマンドで組版するときの設定（`latexmk voicedslide-template.tex`）。アプリで開くときは要りません |
 
 英語版を使うときは、アプリの設定で［音声の言語］と［字幕の言語］を English にします。
 
-PowerPoint で作るときは、ノートにセリフを書いて pptx をそのまま開くこともできます（マニュアルの「PowerPoint のノートから作る」）。書き方の詳しい説明は [MANUAL.md](../MANUAL.md)。見本は `samples/`（`script/sample_script.md`・`tex/sample_narration.tex`・`pptx/sample_slides.pptx`）と、チュートリアル `docs/tutorial/voicedslide-tutorial.tex`。
+PowerPoint で作るときは、ノートにセリフを書いて pptx をそのまま開くこともできます（マニュアルの「PowerPoint（.pptx）のノートにセリフを書く」）。書き方の詳しい説明は [MANUAL.md](../MANUAL.md)。見本は `samples/`（`script/sample_script.md`・`tex/sample_narration.tex`・`pptx/sample_slides.pptx`）と、チュートリアル `docs/tutorial/voicedslide-tutorial.tex`。
 
 ## English
 

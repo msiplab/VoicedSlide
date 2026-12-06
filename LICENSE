@@ -22,7 +22,8 @@ SOFTWARE.
 
 ---
 
-Exception: tools/sbv2_tts.py and tools/sbv2_train.py import Style-Bert-VITS2
+Exception: tools/sbv2_train.py, and tools/sbv2_tts.py of SlideCore (bundled as
+SlideCore/tools/sbv2_tts.py in distributed forms), import Style-Bert-VITS2
 (https://github.com/litagin02/Style-Bert-VITS2), which is licensed under the
 GNU Affero General Public License v3.0. These two files are therefore licensed
 under the GNU Affero General Public License v3.0 (AGPL-3.0-or-later), not under
