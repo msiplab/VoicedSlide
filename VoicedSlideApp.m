@@ -2188,7 +2188,9 @@ classdef VoicedSlideApp < handle
             for m = msgs', app.log(tr("注意: ") + m); end
             [~, smsgs] = slc.signOutputs(files, App="VoicedSlide " + extractBefore(vs.version() + " ", " "), Parent=app.Fig);   % 設定で入れてあるときだけ
             for m = smsgs', app.log(m); end
-            app.log(tr("動画: ") + files(end) + ternary(app.Cfg.subTrack && app.Cfg.subLangs ~= "none", ...
+            mp4 = files(endsWith(files, ".mp4", IgnoreCase=true));   % files の最後は HTML のことがある
+            if isempty(mp4), mp4 = files(end); end
+            app.log(tr("動画: ") + mp4(1) + ternary(app.Cfg.subTrack && app.Cfg.subLangs ~= "none", ...
                 tr(" (字幕トラック: ") + app.Cfg.subLangs + ")", ""));
             app.log(tr("注意: 合成音声は動画の一部として使い、音声だけの配布や声の学習には使わないでください。") + ...
                 tr("規約はエンジンごとに違います (MANUAL.md の 12 章)。"));
