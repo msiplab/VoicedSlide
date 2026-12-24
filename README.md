@@ -4,7 +4,7 @@
 
 PDF のスライドとセリフから、ナレーション付きの講義動画を作る MATLAB アプリです。
 
-姉妹のアプリは [AnimatedSlide](https://github.com/msiplab/AnimatedSlide) と [RefactoredSlide](https://github.com/msiplab/RefactoredSlide)、共通の部品は [SlideCore](https://github.com/msiplab/SlideCore) です。使い方の説明は [MANUAL.md](MANUAL.md) にあります。
+姉妹のアプリは [AnimatedSlide](https://github.com/msiplab/AnimatedSlide)・[RefactoredSlide](https://github.com/msiplab/RefactoredSlide)・[CraftedSlide](https://github.com/msiplab/CraftedSlide)（スライドと台本から Minecraft のワールドを作る。公開の準備中）、共通の部品は [SlideCore](https://github.com/msiplab/SlideCore) です。使い方の説明は [MANUAL.md](MANUAL.md) にあります。
 
 ## できること
 
